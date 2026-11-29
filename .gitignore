@@ -25,7 +25,8 @@ artifacts/
 # Excel temp
 ~$*.xlsx
 
-# Large raw data files
+# Large raw & processed data files
+phase-1-olist-web2-analysis/data/**/*.csv
 phase-1-olist-web2-analysis/data/*.csv
 
 # Secrets

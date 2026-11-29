@@ -98,7 +98,7 @@ I modeled an automatic **20% refund** under three trigger rules:
 
 ## Methodology
 
-**Tools:** Google BigQuery (SQL) · Python *(statistical testing & charts, in progress)*
+**Tools:** Google BigQuery (SQL) · Python (Pandas, NumPy, Matplotlib, Seaborn) *(EDA & charts in progress)*
 
 **Data:** [Olist Brazilian E-Commerce (Kaggle)](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). I used 6 of the 9 tables, only those needed to answer the three questions above.
 
