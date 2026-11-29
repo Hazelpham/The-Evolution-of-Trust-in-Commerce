@@ -25,8 +25,8 @@ artifacts/
 # Excel temp
 ~$*.xlsx
 
-# Large data files (uncomment if needed)
-# *.csv
+# Large raw data files
+phase-1-olist-web2-analysis/data/*.csv
 
 # Secrets
 *.key
