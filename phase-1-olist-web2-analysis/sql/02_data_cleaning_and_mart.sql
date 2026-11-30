@@ -53,20 +53,15 @@ reviews_dedup AS (
     CAST(review_score AS INT64) AS review_score,
     review_creation_date,
     review_answer_timestamp
-  FROM (
-    SELECT
-      *,
-      ROW_NUMBER() OVER (
-        PARTITION BY order_id
-        ORDER BY review_answer_timestamp DESC, review_creation_date DESC
-      ) AS rn
-    FROM `olist_raw.olist_order_reviews_dataset`
-    WHERE review_score BETWEEN 1 AND 5
-  )
-  WHERE rn = 1
+  FROM `olist_raw.olist_order_reviews_dataset`
+  WHERE review_score BETWEEN 1 AND 5
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY order_id
+    ORDER BY review_answer_timestamp DESC, review_creation_date DESC
+  ) = 1
 ),
 
--- Step 3: Pre-aggregate items to order_id to prevent fan-out on multi-item orders
+-- Step 3: Pre-aggregate items & identify primary seller (highest-priced item) in a single table scan
 items_agg AS (
   SELECT
     TRIM(order_id) AS order_id,
@@ -74,27 +69,18 @@ items_agg AS (
     ROUND(CAST(SUM(price) AS NUMERIC), 2) AS items_subtotal,
     ROUND(CAST(SUM(freight_value) AS NUMERIC), 2) AS freight_total,
     ROUND(CAST(SUM(price + freight_value) AS NUMERIC), 2) AS order_gmv,
-    MAX(shipping_limit_date) AS max_shipping_limit_date
+    MAX(shipping_limit_date) AS max_shipping_limit_date,
+    TRIM(ARRAY_AGG(seller_id ORDER BY price DESC, order_item_id ASC LIMIT 1)[OFFSET(0)]) AS primary_seller_id
   FROM `olist_raw.olist_order_items_dataset`
   GROUP BY order_id
 ),
 
--- Step 4: Identify primary seller per order (highest-value item) for route analysis
-primary_seller AS (
+-- Step 4: Standardize seller geography
+sellers_clean AS (
   SELECT
-    TRIM(i.order_id) AS order_id,
-    TRIM(i.seller_id) AS primary_seller_id,
-    UPPER(TRIM(s.seller_state)) AS seller_state
-  FROM (
-    SELECT
-      order_id,
-      seller_id,
-      ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY price DESC, order_item_id ASC) AS rn
-    FROM `olist_raw.olist_order_items_dataset`
-  ) i
-  LEFT JOIN `olist_raw.olist_sellers_dataset` s
-    ON i.seller_id = s.seller_id
-  WHERE i.rn = 1
+    TRIM(seller_id) AS seller_id,
+    UPPER(TRIM(seller_state)) AS seller_state
+  FROM `olist_raw.olist_sellers_dataset`
 ),
 
 -- Step 5: Pre-aggregate payments to order_id (handles split payments & vouchers)
@@ -123,11 +109,11 @@ SELECT
   o.customer_id,
   c.customer_unique_id,
   c.customer_state,
-  ps.seller_state,
-  CONCAT(COALESCE(ps.seller_state, 'UNK'), ' -> ', COALESCE(c.customer_state, 'UNK')) AS shipping_route,
+  s.seller_state,
+  CONCAT(COALESCE(s.seller_state, 'UNK'), ' -> ', COALESCE(c.customer_state, 'UNK')) AS shipping_route,
   CASE
-    WHEN ps.seller_state IS NOT NULL AND c.customer_state IS NOT NULL
-    THEN ps.seller_state = c.customer_state
+    WHEN s.seller_state IS NOT NULL AND c.customer_state IS NOT NULL
+    THEN s.seller_state = c.customer_state
     ELSE NULL
   END AS is_same_state,
 
@@ -165,9 +151,13 @@ SELECT
   i.order_gmv,
   p.total_payment_value,
 
-  -- Trust / Review metrics
+  -- Trust / Review metrics (preserve NULL on unreviewed orders for accurate AVG rates)
   r.review_score,
-  CASE WHEN r.review_score = 1 THEN 1 ELSE 0 END AS is_one_star,
+  CASE
+    WHEN r.review_score IS NULL THEN NULL
+    WHEN r.review_score = 1 THEN 1
+    ELSE 0
+  END AS is_one_star,
   CASE
     WHEN r.review_score IS NULL THEN 'No Review'
     WHEN r.review_score = 1 THEN '1-Star (Detractor)'
@@ -178,7 +168,7 @@ SELECT
 FROM orders_base o
 LEFT JOIN customers_clean c ON o.customer_id = c.customer_id
 LEFT JOIN items_agg i ON o.order_id = i.order_id
-LEFT JOIN primary_seller ps ON o.order_id = ps.order_id
+LEFT JOIN sellers_clean s ON i.primary_seller_id = s.seller_id
 LEFT JOIN payments_agg p ON o.order_id = p.order_id
 LEFT JOIN reviews_dedup r ON o.order_id = r.order_id;
 
