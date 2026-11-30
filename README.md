@@ -4,16 +4,14 @@
 
 ### *A Three-Phase Data Research Project: From Web2 E-commerce Pain Points to Web3 Blockchain Solutions*
 
-![SQL](https://img.shields.io/badge/SQL-Advanced-blue?style=for-the-badge&logo=postgresql)
-![BigQuery](https://img.shields.io/badge/Google_BigQuery-Cloud-4285F4?style=for-the-badge&logo=google-cloud)
-![Excel](https://img.shields.io/badge/Excel-Advanced-217346?style=for-the-badge&logo=microsoft-excel)
-![Python](https://img.shields.io/badge/Python-Coming_Soon-3776AB?style=for-the-badge&logo=python)
-![Solidity](https://img.shields.io/badge/Solidity-Coming_Soon-363636?style=for-the-badge&logo=solidity)
-![Ethereum](https://img.shields.io/badge/Ethereum-Coming_Soon-3C3C3D?style=for-the-badge&logo=ethereum)
+![SQL](https://img.shields.io/badge/SQL-BigQuery-4285F4?style=for-the-badge&logo=google-cloud)
+![Python](https://img.shields.io/badge/Python-Pandas_%7C_NumPy-3776AB?style=for-the-badge&logo=python)
+![Solidity](https://img.shields.io/badge/Solidity-Next_Up-363636?style=for-the-badge&logo=solidity)
+![Ethereum](https://img.shields.io/badge/Ethereum-Planned-3C3C3D?style=for-the-badge&logo=ethereum)
 
 ---
 
-**`Status: 🟢 Phase 1 In Progress`**
+**`Status: ✅ Phase 1 Core Analysis Complete · 🛠️ Preparing Phase 2`**
 
 </div>
 
@@ -23,9 +21,9 @@
 
 | Phase | Title | Tools | Status |
 |:-----:|-------|-------|:------:|
-| [📊 Phase 1](./phase-1-olist-web2-analysis/) | **Diagnosing the Pain** — Olist Web2 Analysis | SQL · BigQuery · Excel | 🟢 Active |
-| [🛠️ Phase 2](./phase-2-blockchain-solution/) | **Engineering the Cure** — Blockchain Solution | Solidity · Python · Hardhat | 🟡 Planned |
-| [📈 Phase 3](./phase-3-ethereum-onchain-analysis/) | **Validating the Future** — On-chain Analysis | Dune Analytics · SQL | 🟡 Planned |
+| [📊 Phase 1](./phase-1-olist-web2-analysis/) | **Diagnosing the Pain** — Olist Web2 Analysis | BigQuery SQL · Python (Pandas, NumPy) | ✅ Core Done *(Charts Next)* |
+| [🛠️ Phase 2](./phase-2-blockchain-solution/) | **Engineering the Cure** — Blockchain Escrow | Solidity · Python (`web3.py`) · Ganache | 🟡 Next Up |
+| [📈 Phase 3](./phase-3-ethereum-onchain-analysis/) | **Validating the Future** — On-chain Gas Analysis | Dune Analytics · SQL · Python | 🟡 Planned |
 
 ---
 
@@ -33,50 +31,50 @@
 
 **What happens when customers lose trust in e-commerce?**
 
-This project begins with a simple but powerful question. Using real transaction data from **Olist** — Brazil's largest e-commerce marketplace with 100,000+ orders — I investigate the systemic failures that erode customer trust in traditional (Web2) online commerce.
+Using 96,470 delivered orders from **Olist** — Brazil's largest e-commerce marketplace — this project investigates how broken delivery promises erode customer trust in traditional (Web2) commerce, and whether blockchain automation can fix it at scale.
 
-**Phase 1** dives deep into the data to expose two critical weaknesses: **logistics bottlenecks** causing widespread delivery delays, and a troubling correlation between late deliveries and **1-star reviews** that drives customers away.
+- **Phase 1** quantifies the Web2 failure using BigQuery SQL and Python multivariate analysis: only 6.8% of orders arrive late, yet they drive **36.7% of all 1-star reviews** — and controlled comparisons prove customers punish *broken promises* far more than slow shipping itself.
+- **Phase 2** turns those findings into code: a **Solidity Smart Contract Escrow** that automatically refunds 20% once an order is 4+ days late, tested in batch against the 6,534 real late orders from Phase 1.
+- **Phase 3** stress-tests the economics on **Ethereum on-chain data**: because 52.7% of Phase 1 refunds are ≤ R$ 25 (~$5), Phase 3 evaluates whether Ethereum Mainnet gas fees make micro-refunds viable — or whether Layer 2 / batching is required.
 
-**Phase 2** proposes a radical solution: what if we could automate trust? Using **blockchain technology**, I design a Smart Contract escrow system that holds customer payments and **automatically refunds** them when deliveries fail — no human intervention, no disputes, no waiting.
-
-**Phase 3** validates this vision against reality. By analyzing actual **Ethereum on-chain data**, I examine whether such a solution is economically viable — studying gas costs, transaction volumes, and real user behavior in Web3 marketplaces.
-
-> *The result is a complete, data-driven argument for the evolution of commerce — from centralized trust to decentralized transparency.*
+> *The result is a complete, data-driven argument for the evolution of commerce — from centralized trust to programmable transparency.*
 
 ---
 
 ## 🏗️ Project Architecture
 
-```
-  📊 PHASE 1                🛠️ PHASE 2                📈 PHASE 3
-┌──────────────┐         ┌──────────────┐         ┌──────────────┐
-│ Olist Web2   │────────▶│ Web3 Escrow  │────────▶│ Ethereum     │
-│ Analysis     │ Found   │ Solution     │ Need to │ On-chain     │
-│              │ the     │              │ verify  │ Analytics    │
-│ SQL + Excel  │ pain    │ Solidity +   │ cost &  │              │
-│ BigQuery     │         │ Python       │ viability│ Dune SQL    │
-└──────────────┘         └──────────────┘         └──────────────┘
-  "Here's the              "Here's the              "Here's the
-   PROBLEM"                 SOLUTION"                PROOF"
+```text
+  📊 PHASE 1                   🛠️ PHASE 2                   📈 PHASE 3
+┌──────────────────┐         ┌──────────────────┐         ┌──────────────────┐
+│ Olist Web2       │────────▶│ Web3 Escrow      │────────▶│ Ethereum         │
+│ Analysis         │ 6,534   │ Smart Contract   │ ~R$ 24  │ On-chain Gas     │
+│                  │ late    │                  │ median  │ Feasibility      │
+│ BigQuery SQL     │ orders  │ Solidity +       │ refund  │                  │
+│ + Python         │ (≥4d)   │ Python (web3.py) │ test    │ Dune SQL + Py    │
+└──────────────────┘         └──────────────────┘         └──────────────────┘
+  "Here's the                  "Here's the                  "Here's the
+   PROBLEM"                     SOLUTION"                    ECONOMIC PROOF"
 ```
 
 ---
 
 ## 📁 Repository Structure
 
-```
+```text
 The-Evolution-of-Trust-in-Commerce/
 │
 ├── README.md                              ← You are here
 │
-├── phase-1-olist-web2-analysis/           ← 📊 SQL + Excel + BigQuery
-│   └── (data, sql queries, excel files, findings)
+├── phase-1-olist-web2-analysis/           ← 📊 BigQuery SQL + Python (Pandas, NumPy)
+│   ├── sql/                                  (01–05 audit, mart & KPI queries)
+│   ├── notebooks/                            (01 ETL parity + 02 M1–M6 multivariate analysis)
+│   └── README.md                             (full Phase 1 case study)
 │
-├── phase-2-blockchain-solution/          ← 🛠️ Solidity + Python + Hardhat
-│   └── (smart contracts, simulation scripts, test results)
+├── phase-2-blockchain-solution/           ← 🛠️ Solidity + web3.py + Ganache
+│   └── (smart contracts, batch simulation scripts, test results)
 │
-├── phase-3-ethereum-onchain-analysis/     ← 📈 Dune Analytics + SQL
-│   └── (on-chain queries, dashboards, findings)
+├── phase-3-ethereum-onchain-analysis/     ← 📈 Dune Analytics + SQL + Python
+│   └── (gas-fee benchmarks, L1 vs. L2 viability analysis)
 │
 └── conclusion/                            ← 🏆 Executive summary & roadmap
 ```
@@ -85,53 +83,54 @@ The-Evolution-of-Trust-in-Commerce/
 
 ## 🔑 Key Findings
 
-### 📊 Phase 1 — The Trust Crisis in Web2
-| Metric | Finding |
-|--------|---------|
-| Late Delivery Rate | `🔜 Analysis in progress` |
-| Worst-performing States | `🔜 Analysis in progress` |
-| Late Delivery → 1-Star Review Rate | `🔜 Analysis in progress` |
-| Estimated Revenue Loss from Churn | `🔜 Analysis in progress` |
+### 📊 Phase 1 — The Trust Crisis in Web2 *(Completed)*
+| Metric | Verified Finding |
+| :--- | :--- |
+| Orders Analyzed | 96,470 valid delivered orders (2016–2018; 95,824 reviewed) |
+| Late Delivery Rate | **6.77%** (6,534 orders) — **72%** caused in carrier transit |
+| Regional Peak Shocks | `AL` (21.4%), `MA` (17.4%) overall; **RJ spiked to 34.3%** in Feb–Mar 2018 |
+| Trust Collapse (On-Time vs. Late) | 6.6% → **53.8%** 1-star rate (**8× higher**; **36.7%** of all 1-star reviews) |
+| Speed vs. Broken Promise *(Multivariate)* | 22–30d *on-time* = 9.9% 1-star vs. 8–14d *late* = **26.9%** 1-star (Spearman ρ = −0.40) |
+| Recommended Escrow Rule (≥ 4d, 20%) | **4,664 orders** · **R$ 171K** pool · captures **86.5%** of late 1-star reviews |
+| Phase 3 Gas Benchmark | Median refund **R$ 23.58** (avg R$ 36.70); **52.7%** of payouts are ≤ R$ 25 (~$5) |
 
-### 🛠️ Phase 2 — Smart Contract Escrow
+### 🛠️ Phase 2 — Smart Contract Escrow *(Next Up)*
 | Metric | Finding |
-|--------|---------|
-| Auto-refund Success Rate | `🔜 Pending` |
+| :--- | :--- |
+| Auto-Refund Execution Rate (6,534 orders) | `🔜 Pending` |
 | Average Execution Time | `🔜 Pending` |
-| Gas Cost per Transaction | `🔜 Pending` |
+| Simulated Gas Cost per Refund | `🔜 Pending` |
 
-### 📈 Phase 3 — On-chain Validation
+### 📈 Phase 3 — On-chain Gas Validation *(Planned)*
 | Metric | Finding |
-|--------|---------|
-| Avg Gas Price Trend | `🔜 Pending` |
-| Solution Viability Threshold | `🔜 Pending` |
+| :--- | :--- |
+| Ethereum L1 vs. L2 Gas Cost | `🔜 Pending` |
+| Minimum Viable Refund Threshold | `🔜 Pending` |
 
 ---
 
 ## 🛠️ Tech Stack
 
 | Tool | Phase | Purpose | Status |
-|------|:-----:|---------|:------:|
-| **SQL** | 1 | Data querying & analysis | ✅ Active |
-| **Google BigQuery** | 1 | Cloud data warehouse | ✅ Active |
-| **Excel** | 1 | Pivot tables & dashboards | ✅ Active |
-| **Power BI** | 1 | Interactive dashboards | 🔜 Coming Soon |
-| **Tableau** | 1 | Data visualization | 🔜 Coming Soon |
-| **Python** | 2 | Simulation & automation | 🔜 Coming Soon |
-| **Solidity** | 2 | Smart contract development | 🔜 Coming Soon |
-| **Hardhat** | 2 | Local blockchain testing | 🔜 Coming Soon |
-| **Dune Analytics** | 3 | On-chain SQL queries | 🔜 Coming Soon |
+| :--- | :---: | :--- | :---: |
+| **SQL & Google BigQuery** | 1 | Data audit, mart engineering & KPI analysis | ✅ Active |
+| **Python (Pandas, NumPy)** | 1 | Vectorized ETL & multivariate statistics (M1–M6) | ✅ Active |
+| **Matplotlib & Seaborn** | 1 | Statistical storytelling charts | 🔜 In Progress |
+| **Tableau / Power BI** | 1 (V2.0) | Interactive regional map & Escrow What-If dashboard | 🔜 V2.0 Planned |
+| **Solidity & `web3.py`** | 2 | Smart contract escrow & batch refund simulation | 🔜 Next Up |
+| **Dune Analytics** | 3 | Ethereum on-chain gas & cost-viability queries | 🔜 Planned |
 
 ---
 
 ## 🚀 Roadmap
 
-- [x] Design project architecture & storytelling flow
-- [x] Set up repository structure
-- [ ] **Phase 1** — Upload Olist data, write SQL, analyze logistics & reviews
-- [ ] **Phase 2** — Learn Solidity, write escrow contract, run simulation
-- [ ] **Phase 3** — Analyze Ethereum on-chain data on Dune Analytics
-- [ ] Compile final executive summary
+- [x] Design 3-phase project architecture & storytelling flow
+- [x] **Phase 1 (SQL)** — Audit raw Olist tables, build clean mart, quantify logistics & trust KPIs on BigQuery
+- [x] **Phase 1 (Python)** — Vectorized Pandas ETL (100% BigQuery parity) & 6 multivariate analyses (M1–M6)
+- [ ] **Phase 1 (Viz)** — Add Matplotlib & Seaborn charts to `02_eda_and_visualization.ipynb` & embed in README
+- [ ] **Phase 2** — Build Solidity Escrow contract & run `web3.py` batch simulation on 6,534 late orders
+- [ ] **Phase 3** — Benchmark Ethereum L1/L2 gas costs against Phase 1's ~R$ 24–37 refund range
+- [ ] **V2.0 Polish** — Add interactive Tableau / Power BI dashboard & final executive summary
 
 ---
 
@@ -139,7 +138,7 @@ The-Evolution-of-Trust-in-Commerce/
 
 **Hazel Pham**
 
-Data Analyst with a strong foundation in **Advanced Excel** and **SQL**, passionate about bridging traditional analytics with emerging blockchain technology. Currently expanding into Power BI, Tableau, Python, and Machine Learning.
+Data Analyst building end-to-end projects with **SQL (BigQuery)** and **Python (Pandas, NumPy)**, expanding into Data Visualization (**Matplotlib, Seaborn, Tableau, Power BI**) and Web3 on-chain analytics.
 
 > *"I believe the future of commerce lies at the intersection of data transparency and decentralized trust."*
 

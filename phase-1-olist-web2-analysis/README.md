@@ -8,46 +8,47 @@
 
 ## The Story in 30 Seconds
 
-An online marketplace sells a promise: *your order will arrive by this date*. I analyzed **96,470 delivered orders** from Olist (Brazil, 2016–2018) to find out what happens when that promise breaks.
+An online marketplace sells a promise: *your order will arrive by this date*. I analyzed 96,470 delivered orders from Olist (Brazil, 2016–2018) using BigQuery SQL and Python to find out *what happens when that promise breaks*.
 
-1. **The problem is small in volume but huge in damage.** Only **6.8%** of orders arrive late, yet they account for **36.7% of all 1-star reviews**.
-2. **Trust doesn't fade. It collapses.** Once a package is **4+ days late**, more than half of customers leave a 1-star review.
-3. **The fix can be automated.** Most delays come from carriers rather than sellers, so buyers need protection that works no matter who caused the delay. That leads to **Phase 2: a smart contract that refunds late orders automatically**.
+1. **Small in volume, huge in damage.** Only 6.8% of orders arrive late, yet they account for 36.7% of all 1-star reviews.
+2. **Broken promises — not slow shipping — destroy trust.** Customers waiting 22–30 days for an *on-time* package leave only 9.9% 1-star reviews, while faster orders (8–14 days) that arrive *late* jump to 26.9%. Past 4 days late, trust collapses completely.
+3. **The fix can be automated — with a Phase 3 catch.** Buyers punish seller and carrier delays almost identically, justifying automatic escrow protection (`≥ 4 days late`, 20% refund). However, over half of payouts are ≤ R$ 25 (~$5), directly setting up the Phase 3 Ethereum gas-fee test.
 
 ---
 
 ## Key Numbers
 
-| | |
+| Metric | Result |
 | :--- | :--- |
-| 📦 Orders analyzed | **96,470** delivered orders |
-| ⏰ Late delivery rate | **6.77%** (6,534 orders) |
-| ⭐ Avg rating: on-time vs. late | **4.29 ★ → 2.27 ★** |
-| 📉 1-star rate: on-time vs. late | **6.6% → 53.8%** (8× higher) |
-| 🚚 Delays caused by carriers | **72%** |
-| 💰 Revenue (GMV) tied to late orders | **R$ 1.15M** |
+| 📦 Orders analyzed | 96,470 delivered orders (95,824 reviewed) |
+| ⏰ Late delivery rate | 6.77% (6,534 orders) |
+| 😠 Share of all 1-star reviews from late orders | **36.7%** |
+| 📉 1-star rate, on-time vs. late | 6.6% → **53.8%** (8× higher) |
+| 🚨 Trust breaking point | **4+ days late** (Spearman ρ = −0.40 on late orders) |
+| 🚚 Late orders delayed in carrier transit | **72%** |
+| 💰 Revenue (*GMV*) tied to late orders | R$ 1.15M (42.8% from orders > R$ 300) |
 
 ---
 
 ## 1. How big is the problem, and where does it start?
 
-> **SQL:** [`03_kpi_and_logistics_bottlenecks.sql`](sql/03_kpi_and_logistics_bottlenecks.sql)
+> SQL: [`03_kpi_and_logistics_bottlenecks.sql`](sql/03_kpi_and_logistics_bottlenecks.sql) · Python: [`02_eda_and_visualization.ipynb`](notebooks/02_eda_and_visualization.ipynb) *(M3, M5)*
 
-A late order typically arrives **7 days** behind schedule (median), and **1 in 10** late orders is more than **22 days** late. Overall, late orders take **3× longer** to arrive (34 vs. 11 days).
+A late order typically arrives 7 days behind schedule (*median*), and 1 in 10 is more than 22 days late. Overall, late orders take about three times longer to arrive (34 vs. 11 days).
 
 Delays follow three clear patterns:
 
-- **Route:** Shipping across state lines nearly **doubles** the late rate (**8.1%** vs. **4.5%**). The worst corridors all start in São Paulo and head Northeast: `SP → AL` **(23.9%)**, `SP → MA` **(18.9%)**, `SP → PI` **(16.4%)**.
-- **Timing:** Late rates jumped to **12.4%** in the Black Friday month (Nov 2017) and peaked at **19.0%** in March 2018.
-- **Who is responsible:** In **72%** of late orders, the seller shipped on time (about 3 days), but the package then spent an average of **32 days** in carrier transit.
+- **Route:** Shipping across state lines nearly doubles the late rate (8.1% vs. 4.5%). The worst corridors all start in São Paulo and head Northeast: `SP → AL` (23.9%), `SP → MA` (18.9%), and `SP → PI` (16.4%).
+- **Regional shocks:** Peak surges did *not* hit Brazil evenly. While São Paulo stayed resilient (3.6% baseline → 8.4% in Feb–Mar 2018), **Rio de Janeiro spiked to 34.3%** (over 1 in 3 orders late) and the Northeast reached 27.4% during the same period.
+- **Responsibility:** In 72% of late orders, the seller shipped on time (about 3 days), but the package spent an average of 32 days in carrier transit. Worse, multivariate analysis shows buyers leave nearly identical 1-star rates on cross-state orders whether the delay was caused by the seller (58.3%) or the carrier (56.4%).
 
-**💡 Why it matters:** Penalizing sellers would leave most of the problem untouched, because the main failure point sits between the seller and the buyer.
+💡 **Why it matters:** *Penalizing sellers leaves most of the problem untouched — buyers judge the broken delivery outcome, not who was at fault.*
 
 ---
 
 ## 2. What does a late delivery do to customer trust?
 
-> **SQL:** [`04_delay_vs_trust.sql`](sql/04_delay_vs_trust.sql)
+> SQL: [`04_delay_vs_trust.sql`](sql/04_delay_vs_trust.sql) · Python: [`02_eda_and_visualization.ipynb`](notebooks/02_eda_and_visualization.ipynb) *(M1, M2)*
 
 | Delivery Outcome | Avg Rating | 1-Star Rate |
 | :--- | :---: | :---: |
@@ -57,68 +58,76 @@ Delays follow three clear patterns:
 | **4–7 days late** | **2.10 ★** | **58.6%** |
 | 7+ days late | 1.70 ★ | 69.8% |
 
-The data points to a clear **breaking point at 4 days late**. Customers tolerate a short delay, but past that line the 1-star rate more than doubles, from **25%** to **59%**.
+Two statistical checks in Python sharpen this finding:
 
-**💡 Why it matters:** On a marketplace where ratings shape buying decisions, **6.8% of orders account for 36.7% of all 1-star reviews**. Late deliveries are a major driver of reputation damage.
+- **Nonlinear collapse:** For on-time orders, delivery timing barely affects ratings (Spearman ρ = −0.05). Once an order crosses the deadline, rank correlation jumps to **Spearman ρ = −0.40** (−0.43 for 1–30 day delays), with 1-star rates surging past the *+4-day breaking point*.
+- **Speed vs. broken promise:** Comparing orders with the *exact same total transit time* isolates the root cause. Packages taking **22–30 days** that arrive *on time* earn only **9.9%** 1-star reviews (3.94 ★). Packages arriving twice as fast (**8–14 days**) that miss their promised date jump to **26.9%** 1-star (3.27 ★). For >30-day orders, missing the deadline adds +48.8 percentage points in 1-star reviews (16.9% → 65.7%).
 
-*Note: this is an observed association, not yet a proven cause. Statistical testing in Python is the next step.*
+💡 **Why it matters:** *Expectation violation — not slow transit alone — breaks customer trust.* Honest ETA buffers (Web2) and deadline-triggered refunds (Web3) target the exact mechanism behind 36.7% of all 1-star reviews.
+
+*Note: these results come from observational data across controlled wait-time brackets rather than a randomized experiment.*
 
 ---
 
 ## 3. How much is at stake, and what would a fix cost?
 
-> **SQL:** [`05_financial_impact_and_escrow.sql`](sql/05_financial_impact_and_escrow.sql)
+> SQL: [`05_financial_impact_and_escrow.sql`](sql/05_financial_impact_and_escrow.sql) · Python: [`02_eda_and_visualization.ipynb`](notebooks/02_eda_and_visualization.ipynb) *(M4, M6)*
 
-Late orders also tend to be **higher-value** orders: their average order value is **R$ 176**, compared with **R$ 159** for on-time orders. Together they represent **R$ 1.15M** in GMV.
+Late deliveries disproportionately affect higher-value orders: the late rate climbs from 5.7% on orders ≤ R$ 60 to **8.1% on premium orders (> R$ 300)**, which alone account for 42.8% of late GMV (R$ 492K) and show the harshest 1-star rates when delayed (62.2% at 4–7d; 73.2% at >7d). Overall, late orders average R$ 176 vs. R$ 159 for on-time orders, representing R$ 1.15M in GMV.
 
-I modeled an automatic **20% refund** under three trigger rules:
+I modeled an automatic 20% refund across candidate trigger rules:
 
-| Refund Rule | Orders Covered | Refund Pool | Avg Refund |
-| :--- | :---: | :---: | :---: |
-| Any delay (≥ 1 day) | 6,534 | R$ 230K | R$ 35.23 |
-| **Past the breaking point (≥ 4 days)** ⭐ | **4,664** | **R$ 171K** | **R$ 36.70** |
-| Severe only (≥ 7 days) | 3,345 | R$ 122K | R$ 36.33 |
+| Refund Rule | Orders Covered | Refund Pool | Avg / Median Refund | Share of Late 1★ Captured |
+| :--- | :---: | :---: | :---: | :---: |
+| Any delay (≥ 1 day) | 6,534 | R$ 230K | R$ 35.23 / R$ 22.82 | 100.0% |
+| **Breaking point (≥ 4 days)** | **4,664** | **R$ 171K** | **R$ 36.70 / R$ 23.58** | **86.5%** |
+| Severe only (≥ 7 days) | 3,345 | R$ 122K | R$ 36.33 / R$ 23.59 | 65.2% |
 
-**💡 Why it matters:** The **≥ 4-day rule** targets exactly the orders where trust collapses (65% of them already get 1-star reviews). It costs **26% less** than refunding every delay.
+💡 **Why it matters:** *The ≥ 4-day rule captures 86.5% of all late 1-star reviews while costing 26% less than refunding every delay.* At the same time, payout distribution analysis reveals a critical constraint for Phase 3: **52.7% of eligible refunds are ≤ R$ 25 (~$5)** and **83.0% are ≤ R$ 50 (~$10)** — meaning Ethereum Mainnet gas fees could easily exceed the refund itself unless mitigated by Layer 2 or batching.
 
 ---
 
 ## Recommendations
 
-**Fix the operations (Web2):**
-- Renegotiate carrier SLAs and add regional fulfillment for the highest-risk routes (`SP → Northeast`, plus the high-volume `SP → RJ`).
-- Add buffer days to delivery estimates during peak seasons, so the promise is realistic from the start.
+**Fix the operations (Web2)**
+- Renegotiate carrier SLAs and add regional fulfillment for the highest-risk corridors (`SP → Northeast` and `SP → RJ`, where peak-season late rates exceeded 27%–34%).
+- Add buffer days to delivery estimates during peak seasons — since M2 proves customers tolerate longer waits far better than broken promises.
 
-**Rebuild the trust mechanism (Web3 → Phase 2):**
-- On most marketplaces, a buyer with a late package has to file a complaint and wait for a manual review.
-- **The alternative:** hold payment in a smart-contract escrow that **automatically refunds 20%** once an order is **4+ days late**, with no ticket and no waiting.
-- The **6,534 late orders** identified here become the real-world test set for Phase 2. The **~R$ 37** average refund becomes the benchmark for Phase 3: *can Ethereum process this payout for less than the refund itself?*
+**Rebuild the trust mechanism (Web3 → Phase 2 & Phase 3)**
+- Replace manual dispute tickets with a smart-contract escrow that **automatically refunds 20% once an order is 4+ days late**, regardless of whether the seller or carrier caused the delay.
+- Consider an optional minimum order threshold (> R$ 150) if deploying on high-fee networks — High + Premium orders represent 70.3% of late GMV while avoiding micro-refunds.
+- Use the **6,534 late orders** exported here as the test dataset for Phase 2, and the **R$ 23.58 median / R$ 36.70 average refund** as the cost benchmark for Phase 3 Ethereum gas-fee analysis.
 
 ---
 
 ## Methodology
 
-**Tools:** Google BigQuery (SQL) · Python (Pandas, NumPy, Matplotlib, Seaborn) *(EDA & charts in progress)*
+**Tools:** Google BigQuery (SQL) · Python (Pandas, NumPy) *(Matplotlib & Seaborn charts planned next; Tableau/Power BI interactive dashboard planned for V2.0)*
 
-**Data:** [Olist Brazilian E-Commerce (Kaggle)](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). I used 6 of the 9 tables, only those needed to answer the three questions above.
+**Data:** [Olist Brazilian E-Commerce (Kaggle)](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). Used 6 of the 9 tables, only those needed to answer the analytical questions above.
 
-**Cleaning pipeline** (`olist_raw` → `olist_analytics.orders_clean`):
+**Cleaning & Parity Pipeline** (`olist_raw` → `olist_analytics.orders_clean` & `orders_transformed.csv`, verified 100% identical across BigQuery and Pandas):
 
 | Issue Found | How I Handled It |
 | :--- | :--- |
-| 2,971 orders not delivered or missing dates | Kept only completed deliveries → **96,470 clean orders** |
-| 551 duplicate reviews | Kept the latest review per order (`ROW_NUMBER`) |
-| Multiple items/payments per order | Aggregated before joining, to avoid double-counting revenue |
-| 23 impossible carrier timestamps | Set transit time to `NULL` instead of dropping the order |
+| 2,971 orders not delivered or missing dates | Kept only completed deliveries → 96,470 clean orders |
+| 551 duplicate reviews | Kept the latest review per order (`QUALIFY ROW_NUMBER` / `drop_duplicates`) |
+| Multiple items/payments per order | Pre-aggregated before joining to prevent revenue fan-out |
+| 23 impossible carrier timestamps | Set transit time to `NULL` / `NaN` instead of dropping the order |
+| Unreviewed orders (~0.7%) | Preserved `NULL` / nullable `Int64` on `is_one_star` for accurate rates |
 | Estimated dates stored at midnight | Compared calendar dates so same-day delivery counts as on time |
 
 ```text
-sql/
-├── 01_data_audit.sql                     → Profile raw data & find issues
-├── 02_data_cleaning_and_mart.sql         → Build one clean order-level table
-├── 03_kpi_and_logistics_bottlenecks.sql  → Q1: Where do delays happen?
-├── 04_delay_vs_trust.sql                 → Q2: How do delays affect ratings?
-└── 05_financial_impact_and_escrow.sql    → Q3: What's at stake & what would a fix cost?
+phase-1-olist-web2-analysis/
+├── sql/
+│   ├── 01_data_audit.sql                     → Profile raw data & flag anomalies
+│   ├── 02_data_cleaning_and_mart.sql         → Build clean 1:1 mart (QUALIFY + single-scan ARRAY_AGG)
+│   ├── 03_kpi_and_logistics_bottlenecks.sql  → Q1: Logistics KPIs, corridors & root cause
+│   ├── 04_delay_vs_trust.sql                 → Q2: Delay buckets & day-by-day trust cliff
+│   └── 05_financial_impact_and_escrow.sql    → Q3: GMV exposure, escrow sizing & Phase 2 pool
+└── notebooks/
+    ├── 01_transform_data.ipynb               → Vectorized Pandas ETL + BigQuery parity check
+    └── 02_eda_and_visualization.ipynb        → 6 multivariate analyses (M1–M6) & Phase 3 gas bridge
 ```
 
 ---
