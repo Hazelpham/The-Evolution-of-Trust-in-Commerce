@@ -12,7 +12,7 @@ An online marketplace sells a promise: *your order will arrive by this date*. I 
 
 1. **Small in volume, huge in damage.** Only 6.8% of orders arrive late, yet they account for 36.7% of all 1-star reviews.
 2. **Broken promises — not slow shipping — destroy trust.** Customers waiting 22–30 days for an *on-time* package leave only 9.9% 1-star reviews, while faster orders (8–14 days) that arrive *late* jump to 26.9%. Past 4 days late, trust collapses completely.
-3. **The fix can be automated — with a Phase 3 catch.** Buyers punish seller and carrier delays almost identically, justifying automatic escrow protection (`≥ 4 days late`, 20% refund). However, over half of payouts are ≤ R$ 25 (~$5), directly setting up the Phase 3 Ethereum gas-fee test.
+3. **The fix can be automated — with a Phase 3 catch.** Buyers punish seller and carrier delays almost identically, justifying automatic escrow protection (`≥ 4 days late` → **100% shipping fee refund**). However, nearly 70% of shipping refunds are ≤ R$ 25 (~$5), directly setting up the Phase 3 Ethereum gas-fee test.
 
 ---
 
@@ -75,15 +75,15 @@ Two statistical checks in Python sharpen this finding:
 
 Late deliveries disproportionately affect higher-value orders: the late rate climbs from 5.7% on orders ≤ R$ 60 to **8.1% on premium orders (> R$ 300)**, which alone account for 42.8% of late GMV (R$ 492K) and show the harshest 1-star rates when delayed (62.2% at 4–7d; 73.2% at >7d). Overall, late orders average R$ 176 vs. R$ 159 for on-time orders, representing R$ 1.15M in GMV.
 
-I modeled an automatic 20% refund across candidate trigger rules:
+Because the customer still receives the item and the failure occurs in delivery, I modeled an automatic **100% shipping fee (`freight_total`) refund** across candidate trigger rules — tying compensation directly to the failed delivery service without over-penalizing sellers on high-value items (only 8.1% of GMV on premium orders):
 
-| Refund Rule | Orders Covered | Refund Pool | Avg / Median Refund | Share of Late 1★ Captured |
+| Refund Rule | Orders Covered | Shipping Refund Pool | Avg / Median Refund | Share of Late 1★ Captured |
 | :--- | :---: | :---: | :---: | :---: |
-| Any delay (≥ 1 day) | 6,534 | R$ 230K | R$ 35.23 / R$ 22.82 | 100.0% |
-| **Breaking point (≥ 4 days)** | **4,664** | **R$ 171K** | **R$ 36.70 / R$ 23.58** | **86.5%** |
-| Severe only (≥ 7 days) | 3,345 | R$ 122K | R$ 36.33 / R$ 23.59 | 65.2% |
+| Any delay (≥ 1 day) | 6,534 | R$ 165K | R$ 25.25 / R$ 18.23 | 100.0% |
+| **Breaking point (≥ 4 days)** | **4,664** | **R$ 121K** | **R$ 25.92 / R$ 18.44** | **86.5%** |
+| Severe only (≥ 7 days) | 3,345 | R$ 88K | R$ 26.44 / R$ 18.68 | 65.2% |
 
-💡 **Why it matters:** *The ≥ 4-day rule captures 86.5% of all late 1-star reviews while costing 26% less than refunding every delay.* At the same time, payout distribution analysis reveals a critical constraint for Phase 3: **52.7% of eligible refunds are ≤ R$ 25 (~$5)** and **83.0% are ≤ R$ 50 (~$10)** — meaning Ethereum Mainnet gas fees could easily exceed the refund itself unless mitigated by Layer 2 or batching.
+💡 **Why it matters:** *The ≥ 4-day rule captures 86.5% of all late 1-star reviews for R$ 121K (26.7% cheaper than refunding every delay, and just 0.78% of total platform GMV).* At the same time, payout distribution analysis reveals a decisive constraint for Phase 3: **69.8% of shipping refunds are ≤ R$ 25 (~$5)** and **91.6% are ≤ R$ 50 (~$10)** — meaning Ethereum Mainnet gas fees could easily exceed the refund itself unless mitigated by Layer 2 or batching.
 
 ---
 
@@ -94,15 +94,14 @@ I modeled an automatic 20% refund across candidate trigger rules:
 - Add buffer days to delivery estimates during peak seasons — since M2 proves customers tolerate longer waits far better than broken promises.
 
 **Rebuild the trust mechanism (Web3 → Phase 2 & Phase 3)**
-- Replace manual dispute tickets with a smart-contract escrow that **automatically refunds 20% once an order is 4+ days late**, regardless of whether the seller or carrier caused the delay.
-- Consider an optional minimum order threshold (> R$ 150) if deploying on high-fee networks — High + Premium orders represent 70.3% of late GMV while avoiding micro-refunds.
-- Use the **6,534 late orders** exported here as the test dataset for Phase 2, and the **R$ 23.58 median / R$ 36.70 average refund** as the cost benchmark for Phase 3 Ethereum gas-fee analysis.
+- Replace manual dispute tickets with a smart-contract escrow that **automatically refunds 100% of the shipping fee once an order is 4+ days late**, regardless of whether the seller or carrier caused the delay.
+- Use the **6,534 late orders** (with exact per-order `freight_total`) exported here as the test dataset for Phase 2, and the **R$ 18.44 median / R$ 25.92 average shipping refund** as the cost benchmark for Phase 3 Ethereum gas-fee analysis.
 
 ---
 
 ## Methodology
 
-**Tools:** Google BigQuery (SQL) · Python (Pandas, NumPy) *(Matplotlib & Seaborn charts planned next; Tableau/Power BI interactive dashboard planned for V2.0)*
+**Tools:** Google BigQuery (SQL) · Python (Pandas, NumPy) *(Matplotlib & Seaborn charts planned next; Tableau/Power BI interactive dashboard & ML risk routing planned for V2.0)*
 
 **Data:** [Olist Brazilian E-Commerce (Kaggle)](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). Used 6 of the 9 tables, only those needed to answer the analytical questions above.
 
@@ -124,7 +123,7 @@ phase-1-olist-web2-analysis/
 │   ├── 02_data_cleaning_and_mart.sql         → Build clean 1:1 mart (QUALIFY + single-scan ARRAY_AGG)
 │   ├── 03_kpi_and_logistics_bottlenecks.sql  → Q1: Logistics KPIs, corridors & root cause
 │   ├── 04_delay_vs_trust.sql                 → Q2: Delay buckets & day-by-day trust cliff
-│   └── 05_financial_impact_and_escrow.sql    → Q3: GMV exposure, escrow sizing & Phase 2 pool
+│   └── 05_financial_impact_and_escrow.sql    → Q3: GMV exposure, freight refund sizing & Phase 2 pool
 └── notebooks/
     ├── 01_transform_data.ipynb               → Vectorized Pandas ETL + BigQuery parity check
     └── 02_eda_and_visualization.ipynb        → 6 multivariate analyses (M1–M6) & Phase 3 gas bridge

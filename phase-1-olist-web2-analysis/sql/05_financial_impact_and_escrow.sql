@@ -17,7 +17,7 @@ ORDER BY total_gmv_brl DESC;
 
 
 -- 5.2 Smart Contract Escrow trigger sensitivity (delay >= 1d, >= 4d, >= 7d)
--- Benchmarks 20% automatic penalty/refund payout vs. order volume and trust severity
+-- Benchmarks 100% shipping-fee (freight) automatic refund vs. order volume and trust severity
 WITH thresholds AS (
   SELECT 1 AS min_delay_days, 'Trigger >= 1 day late (Strict SLA)' AS policy_tier
   UNION ALL SELECT 4, 'Trigger >= 4 days late (Balanced SLA)'
@@ -29,14 +29,16 @@ SELECT
   ROUND(COUNT(o.order_id) * 100.0 / (SELECT COUNT(*) FROM `olist_analytics.orders_clean`), 2) AS pct_of_all_orders,
   ROUND(SUM(o.order_gmv), 2) AS exposed_gmv_brl,
   ROUND(AVG(o.order_gmv), 2) AS avg_order_value_brl,
-  ROUND(SUM(o.order_gmv) * 0.20, 2) AS est_20pct_refund_pool_brl,
-  ROUND(AVG(o.order_gmv) * 0.20, 2) AS avg_20pct_refund_per_order_brl,
+  ROUND(SUM(o.freight_total), 2) AS freight_refund_pool_brl,
+  ROUND(AVG(o.freight_total), 2) AS avg_freight_refund_brl,
+  ROUND(SUM(o.freight_total) * 100.0 / SUM(o.order_gmv), 2) AS refund_pct_of_exposed_gmv,
   ROUND(AVG(o.review_score), 2) AS avg_review_score,
   ROUND(AVG(o.is_one_star) * 100, 2) AS one_star_rate_pct
 FROM thresholds t
 JOIN `olist_analytics.orders_clean` o
   ON o.delay_days >= t.min_delay_days
 WHERE o.order_gmv IS NOT NULL
+  AND o.freight_total IS NOT NULL
 GROUP BY t.min_delay_days, t.policy_tier
 ORDER BY t.min_delay_days;
 
