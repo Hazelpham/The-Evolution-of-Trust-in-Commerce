@@ -19,16 +19,22 @@ SELECT
 FROM `olist_analytics.orders_clean`;
 
 
--- 3.2 Monthly late-delivery trend (filter >= 100 orders/month to exclude sparse launch/tail months)
+-- 3.2 Monthly late-delivery trend with month-over-month (MoM) change (filter >= 100 orders/month)
+WITH monthly AS (
+  SELECT
+    purchase_month,
+    COUNT(*) AS total_orders,
+    COUNTIF(is_late = 1) AS late_orders,
+    ROUND(AVG(is_late) * 100, 2) AS late_rate_pct,
+    ROUND(AVG(IF(is_late = 1, delay_days, NULL)), 2) AS avg_delay_days_when_late
+  FROM `olist_analytics.orders_clean`
+  GROUP BY purchase_month
+  HAVING COUNT(*) >= 100
+)
 SELECT
-  purchase_month,
-  COUNT(*) AS total_orders,
-  COUNTIF(is_late = 1) AS late_orders,
-  ROUND(AVG(is_late) * 100, 2) AS late_rate_pct,
-  ROUND(AVG(IF(is_late = 1, delay_days, NULL)), 2) AS avg_delay_days_when_late
-FROM `olist_analytics.orders_clean`
-GROUP BY purchase_month
-HAVING COUNT(*) >= 100
+  *,
+  ROUND(late_rate_pct - LAG(late_rate_pct) OVER (ORDER BY purchase_month), 2) AS mom_change_pp
+FROM monthly
 ORDER BY purchase_month;
 
 
