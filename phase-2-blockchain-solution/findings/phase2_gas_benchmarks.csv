@@ -1,0 +1,8 @@
+operation,gas_used
+deploy_contract_once,664822.0
+create_order_single,71506.4
+settle_order_no_refund_single,42089.7
+settle_order_freight_refund_single,51708.5
+full_lifecycle_refund_single,123214.9
+settle_order_freight_refund_batch50,26187.2
+full_lifecycle_refund_batch50,97693.6
