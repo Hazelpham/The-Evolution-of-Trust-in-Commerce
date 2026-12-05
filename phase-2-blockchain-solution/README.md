@@ -23,7 +23,7 @@ Before writing code, a fair question is: *why test a smart contract instead of n
 
 - **Neutral, pre-committed rules:** In Web2, the marketplace controls both the bank account and the refund decision. With a public smart contract, buyer and seller can inspect the exact payout rule (`delay >= 4d → 100% shipping refund`) *before* paying, and no single party can alter locked funds afterward.
 - **Avoiding costly manual disputes:** On card rails, an escalated chargeback costs **$15** non-refundable on Stripe — and up to **$30** if countered and lost *(Stripe dispute pricing)*. That is *4×–8× larger than Olist's $3.69 median shipping refund*, explaining why Web2 support tickets are slow for small claims.
-- **Cross-border & multi-party settlement:** Cross-border payments still average **6.36%–6.62%** globally (~9.5% via commercial banks; *World Bank Remittance Prices Worldwide, 2024–2025*). Post-Dencun Layer 2 rollups *(Ethereum EIP-4844)* settle 24/7 for pennies and split payouts atomically between buyer and seller in one call.
+- **Cross-border & multi-party settlement:** Cross-border payments still average **6.36%–6.62%** globally (~9.5% via commercial banks; *World Bank Remittance Prices Worldwide, 2024–2025*). Post-Dencun Layer 2 rollups (*Ethereum EIP-4844*) settle 24/7 for pennies and split payouts atomically between buyer and seller in one call.
 
 *Whether the gas math holds up — and where domestic Web2 rails still beat blockchain — is tested critically in [Phase 3](../phase-3-ethereum-onchain-analysis/) and the [Executive Summary](../conclusion/).*
 

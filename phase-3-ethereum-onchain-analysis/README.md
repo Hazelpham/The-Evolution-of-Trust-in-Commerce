@@ -41,7 +41,7 @@ Gas prices on Ethereum fluctuate every hour — much like ride-hailing surge pri
 | Post-Dencun 2024 (Mar 13–Dec 2024) | 294 | 7.28 Gwei | 20.62 Gwei | 59.60 Gwei |
 | **Full Year 2025** | **365** | **0.48 Gwei** | **2.89 Gwei** | **29.37 Gwei** |
 
-*Reading the correlations carefully:* daily block fullness hovers around 50% in every era because EIP-1559 is designed to target 50% capacity. Meanwhile, daily transaction volume correlates *negatively* with gas price (Spearman ρ = −0.51) — a time-trend confounder reflecting 2024–2025 scaling (EIP-4844 blob migration), *not* evidence that higher demand lowers fees.
+*Reading the correlations carefully:* daily block fullness hovers around 50% in every era because EIP-1559 is designed to target 50% capacity. Meanwhile, daily transaction volume correlates *negatively* with gas price (Spearman ρ = −0.51) — a time-trend confounder reflecting 2024–2025 scaling (*Ethereum EIP-4844*), *not* evidence that higher demand lowers fees.
 
 ---
 
