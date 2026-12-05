@@ -36,9 +36,9 @@ Using 96,470 delivered orders from **Olist** (Brazil's largest marketplace), a c
 
 - **Phase 1 (Web2 Problem):** Only 6.8% of orders arrive late, yet they drive **36.7% of all 1-star reviews** — and controlled comparisons prove customers punish *broken promises* (past 4+ days late) far more than slow shipping itself.
 - **Phase 2 (Web3 Solution):** Encodes the Phase 1 rule into a gas-optimized Solidity escrow (`DeliveryEscrow.sol`) that automatically refunds **100% of each order's shipping fee** at ≥ 4 days late — verified on local Ganache (`5/5` security tests, `100%` payout parity across 200 real Olist orders, **`97,694` gas/order** with 50-order batching).
-- **Phase 3 (Economic Verdict):** Multiplies Phase 2's measured EVM gas by 2 years of real Ethereum blocks. **Ethereum L1 fails on micro-refunds** (**79.9%** of refunds cost *more in gas than the refund itself* at P90 congestion), whereas deploying the exact same contract on **Ethereum Layer 2 (Base / Arbitrum)** protects **all 96,470 orders for just $1,900 (0.062% of GMV)** with **100% viability**.
+- **Phase 3 (Economic Verdict & Critical Evaluation):** Multiplies Phase 2's measured EVM gas by 2 years of real Ethereum blocks. **Ethereum L1 fails on micro-refunds** (**79.9%** of refunds cost *more in gas than the refund itself* at P90 congestion), whereas **Ethereum Layer 2 (Base / Arbitrum)** reduces cost to **$1,900 (0.062% of GMV)** for all 96,470 orders. The [Executive Summary](./conclusion/) weighs these numbers against key Web3 limitations (the Oracle Problem, stablecoin/UX friction, and automated Web2 alternatives like Pix) to define *where* blockchain escrow actually beats traditional rails.
 
-> *The result is a complete, data-driven argument for the evolution of commerce — from centralized trust to Layer-2 programmable transparency.*
+> *The result is a balanced, data-driven argument on the evolution of commerce — separating real programmable-trust advantages from blockchain hype.*
 
 ---
 

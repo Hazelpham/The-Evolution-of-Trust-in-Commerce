@@ -92,6 +92,16 @@ Because `DeliveryEscrow.sol` compiles to standard EVM bytecode, deploying it on 
 
 ---
 
+## 5. Limitations & Critical Trade-Offs
+
+Low Layer 2 gas fees prove **economic feasibility**, *not* universal superiority over Web2:
+
+- **Native ETH vs. Stablecoin Overhead:** Phase 2 measured native ETH transfers (`97,694` gas batched). Real commerce must use fiat-pegged stablecoins (e.g., USDC/BRLA) to avoid exchange-rate volatility, adding ERC-20 `approve` / `transferFrom` gas overhead (~40–60% higher gas units, though still cents on L2).
+- **The Oracle Bottleneck:** Cheap on-chain execution does not verify physical delivery — if a carrier feed logs a wrong scan (like the 23 timestamp anomalies found in Phase 1), the contract still executes on bad data.
+- **L2 Trade-Offs & Web2 Alternatives:** Layer 2 rollups currently rely on centralized sequencers and require wallet abstraction for mainstream buyers. For domestic B2C marketplaces with instant bank rails (like Brazil's Pix), automated Web2 refunds remain simpler; Web3 escrow delivers its strongest ROI in **cross-border or low-trust multi-party trade**. *(See the full counter-argument analysis in [Executive Summary](../conclusion/README.md).)*
+
+---
+
 ## Methodology & Files
 
 **Tools:** Google BigQuery (`bigquery-public-data.crypto_ethereum.blocks`) · Python (`Pandas`, `NumPy`) *(unified Matplotlib/Seaborn charts planned in V2.0)*
