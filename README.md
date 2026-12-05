@@ -36,7 +36,7 @@ Using 96,470 delivered orders from **Olist** (Brazil's largest marketplace), a c
 
 - **Phase 1 (Web2 Problem):** Only 6.8% of orders arrive late, yet they drive **36.7% of all 1-star reviews** — and controlled comparisons prove customers punish *broken promises* (past 4+ days late) far more than slow shipping itself.
 - **Phase 2 (Web3 Solution):** Encodes the Phase 1 rule into a gas-optimized Solidity escrow (`DeliveryEscrow.sol`) that automatically refunds **100% of each order's shipping fee** at ≥ 4 days late — verified on local Ganache (`5/5` security tests, `100%` payout parity across 200 real Olist orders, **`97,694` gas/order** with 50-order batching).
-- **Phase 3 (Economic Verdict & Critical Evaluation):** Multiplies Phase 2's measured EVM gas by 2 years of real Ethereum blocks. **Ethereum L1 fails on micro-refunds** (**79.9%** of refunds cost *more in gas than the refund itself* at P90 congestion), whereas **Ethereum Layer 2 (Base / Arbitrum)** reduces cost to **$1,900 (0.062% of GMV)** for all 96,470 orders. The [Executive Summary](./conclusion/) weighs these numbers against key Web3 limitations (the Oracle Problem, stablecoin/UX friction, and automated Web2 alternatives like Pix) to define *where* blockchain escrow actually beats traditional rails.
+- **Phase 3 (Economic Verdict & Critical Evaluation):** Multiplies Phase 2's measured EVM gas by 2 years of real Ethereum blocks. Because escrow must wrap *all* **96,470 orders** to pay **4,664 refunds** (`20.7×` volume), **Ethereum L1 overhead dwarfs the refunds paid** (**≈68%–404%** in normal/median markets; **2,626%** at P90). Modeled **Ethereum Layer 2 (Base / Arbitrum)** reduces cost to **≈$1,900** (**0.062% of GMV**, **≈7.9%** of refunds paid). The [Executive Summary](./conclusion/) weighs where blockchain genuinely beats legacy rails (cross-border settlement, neutral enforcement) against its real limitations (the Oracle Problem, stablecoin/UX friction, and domestic Web2 rails like Pix).
 
 > *The result is a balanced, data-driven argument on the evolution of commerce — separating real programmable-trust advantages from blockchain hype.*
 
@@ -53,8 +53,8 @@ Using 96,470 delivered orders from **Olist** (Brazil's largest marketplace), a c
 │ BigQuery SQL     │ ($3.69  │ Solidity +       │ gas/ord │                  │
 │ + Python         │ median) │ web3.py + Ganache│         │ BigQuery + Py    │
 └──────────────────┘         └──────────────────┘         └──────────────────┘
-  "Here's the                  "Here's the                  "L1 FAILS,
-   PROBLEM"                     SOLUTION"                    L2 WINS (0.06%)"
+  "Here's the                  "Here's the                  "L1 UNVIABLE,
+   PROBLEM"                     SOLUTION"                    L2 FEASIBLE*"
 ```
 
 ---
@@ -113,8 +113,8 @@ The-Evolution-of-Trust-in-Commerce/
 | :--- | :--- |
 | L1 Median Gas Drop (Pre-Dencun → 2025) | 26.38 Gwei → **0.48 Gwei** (−98.2%), though spikes still reach **29.4 Gwei** |
 | Off-Peak `settleBatch(50)` Scheduling | Sun 01:00 UTC (`1.05 Gwei`) vs. Mon 15:00 UTC (`9.59 Gwei`) = **−89.0% base fee** |
-| L1 Batch-50 Stress Test (4,664 Refunds) | **$1.01/order** at P50 (**91.9%** >10% overhead); **$6.58/order** at P90 (**79.9%** >100% underwater) |
-| Layer 2 Rollup Verdict (Base / Arbitrum) | **~$0.02/order** → **$91.88** for all 4,664 refunds (**0.38%** of pool) · **$1,900** for all 96,470 orders (**0.062%** GMV, **100%** viable) |
+| L1 Batch-50 Stress Test (4,664 Refunds) | **$1.01/order** at 2-yr P50 (**404%** program overhead); **$6.58/order** at P90 (**79.9%** underwater) |
+| Layer 2 Rollup Verdict (Modeled) | **≈$0.02/order** → **≈$1,900** for all 96,470 orders (**0.062%** GMV · **≈7.9%** of refunds paid) |
 
 ---
 
