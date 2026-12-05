@@ -1,6 +1,6 @@
 # 🏆 Executive Summary — The Evolution of Trust in Commerce
 
-### *Connecting Web2 marketplace data, Solidity escrow engineering, and Ethereum on-chain gas economics into one balanced, evidence-backed verdict*
+### *Connecting Web2 marketplace data, Solidity escrow engineering, and Ethereum on-chain gas economics into one balanced, data-driven verdict*
 
 [← Back to Main Project](../README.md) · [Phase 1](../phase-1-olist-web2-analysis/) · [Phase 2](../phase-2-blockchain-solution/) · [Phase 3](../phase-3-ethereum-onchain-analysis/)
 
@@ -12,29 +12,41 @@
 | :---: | :--- | :--- |
 | **Phase 1** *(Web2 Diagnosis)* | What breaks customer trust on Olist? | **6.77%** late orders generate **36.7% of all 1-star reviews** — driven by *broken promises* past **4+ days late** (`Spearman ρ = −0.40`), regardless of whether seller or carrier was at fault. |
 | **Phase 2** *(Web3 Engineering)* | Can code automate fair refunds? | **Yes.** `DeliveryEscrow.sol` (2-slot packed Solidity `0.8.20`) passed **5/5 security tests**, achieved **100% payout parity** across 200 real Olist orders, and cut settlement gas **−50.8%** via 50-order batching (**`97,694` gas/order** full lifecycle). |
-| **Phase 3** *(On-chain Reality)* | Is it economically viable on Ethereum? | **Not on L1 — feasible on Layer 2, but not free.** Because escrow must wrap *all* **96,470 orders** to pay **4,664 refunds** (`20.7×` volume), L1 gas costs **≈68%–404%** of refunds paid (and **2,626%** at P90). Modeled **Layer 2** cuts total gas to **≈$1,900** (**0.062% of GMV**, **≈7.9%** of refunds paid). |
+| **Phase 3** *(On-chain Reality)* | Is it economically viable on Ethereum? | **Not on L1 — feasible on Layer 2, with important trade-offs.** Wrapping all **96,470 orders** to pay **4,664 refunds** (`20.7×` tx ratio) makes L1 gas cost **≈68%** (calm 2025) to **404%** (2-year median) of the refunds delivered. On **Layer 2** (*modeled* ~$0.02/order), gas drops to **$1,900** (**0.062% of GMV**, **≈7.9% of refunds paid**) — viable, yet not automatically superior to Web2 everywhere. |
 
 ---
 
-## Why Blockchain? Where Web3 Genuinely Outperforms Traditional Rails
+## Why Use Blockchain Escrow? (Genuine Advantages Over Web2)
 
-Before weighing limitations, it is important to be clear about **what smart-contract escrow genuinely solves better than traditional Web2 systems**:
+Before weighing limitations, it is important to be clear about **what smart-contract escrow actually does better than traditional commerce rails**:
 
-1. **Neutral, Verifiable Enforcement Without a Single Trusted Gatekeeper:** On centralized marketplaces, refund rules live inside a private database that the platform can delay, override, or reinterpret unilaterally. In `DeliveryEscrow.sol`, the exact rule (`delay >= 4d → 100% freight refund`) is publicly auditable *before* checkout and executes deterministically — removing counterparty discretion between buyer, seller, and intermediary.
-2. **Cross-Border Settlement Speed & Cost vs. Legacy Banking:** Traditional cross-border transfers remain slow and expensive. According to the **World Bank (*Remittance Prices Worldwide*)**, global cross-border transfer costs still average **~6.4%** (and traditional banks average **~14.9%**), well above the **G20 / BIS** target of ≤1% for retail cross-border payments by 2027. Following Ethereum's **Dencun upgrade (EIP-4844, March 2024)**, Layer 2 transaction fees fell **80%–90%+**, enabling 24/7 programmable global settlement in seconds for cents without correspondent-bank cutoffs or multi-day clearing delays.
-3. **Zero Manual Dispute Queues & Shared Audit Trail:** Traditional refund workflows incur customer-support staffing, ticket queues, and chargeback overhead. On-chain escrow emits immutable `OrderCreated` and `OrderSettled` events that serve as a single, tamper-evident ledger across buyers, sellers, and logistics providers — eliminating bilateral reconciliation.
-4. **Programmable Composability:** Escrowed funds on-chain can plug directly into multi-party revenue splits (marketplace + carrier + seller) or parametric logistics insurance without custom banking integrations per partner.
+1. **Neutral, Verifiable Commitment Without a Single Gatekeeper:**
+   In traditional Web2 marketplaces, the platform controls both the escrow bank account and the refund policy — it can delay payouts, reject claims arbitrarily, or alter terms retroactively. With a deployed smart contract like `DeliveryEscrow.sol`, both buyer and seller can inspect the exact refund rule (`delay >= 4 days → 100% freightAmount`) *before* paying, and no single party can unilaterally freeze or alter locked funds.
+2. **Eliminating Disproportionate Manual Dispute Costs:**
+   On traditional card rails, a single escalated chargeback costs **$15.00** non-refundable on Stripe — and up to **$30.00** if countered and lost ([Stripe Dispute Pricing](https://docs.stripe.com/disputes/measuring)). Because that fee is **4×–8× larger than Olist's $3.69 median shipping refund**, Web2 platforms rely on friction-heavy support tickets that discourage small claims. Deterministic smart-contract settlement resolves eligible delays automatically in seconds with zero customer-support overhead.
+3. **Cross-Border Settlement & Atomic Multi-Party Splits:**
+   According to the [World Bank Remittance Prices Worldwide (2024–2025)](https://remittanceprices.worldbank.org/), cross-border transfers still average **6.36%–6.62%** globally (**~9.5%** via commercial banks) and often take days to clear. Following Ethereum's **Dencun upgrade (EIP-4844, March 13, 2024)** ([Ethereum.org](https://ethereum.org/roadmap/danksharding/)), Layer 2 rollups cut execution fees by 80–95%+ to pennies (**~$0.02/order**, `0.062%` of Olist GMV) with 24/7 finality. Moreover, a single `_settle()` call executes an **atomic split** (`buyerRefund` + `sellerPayout`) — easily extensible to 3-way splits (buyer, seller, carrier SLA penalty) without multi-bank reconciliation.
 
 ---
 
-## Critical Thinking: Limitations & When Web2 Still Wins
+## Critical Thinking: Limitations & Where Web2 Still Wins
 
-A rigorous analyst cannot treat Layer 2's low gas as proof that *every* marketplace should migrate to blockchain. Four real-world constraints sharply bound where Web3 escrow makes sense:
+A rigorous analysis cannot stop at *"Layer 2 is cheap, therefore move e-commerce onto blockchain."* Stress-testing the thesis reveals **five structural limitations**:
 
-1. **The Oracle Problem *(Garbage In, Garbage Out)*:** Smart contracts enforce payouts trustlessly, but cannot verify physical deliveries. Our contract still relies on an external **oracle** (carrier scan feeds) to report `delay_days`. Phase 1's own SQL audit caught **23 impossible carrier timestamps** (`delivered_customer_date < delivered_carrier_date`) in raw Olist data — proving that bad physical-world telemetry still triggers wrong on-chain payouts.
-2. **The Web2 Alternative *(Automated SLA + Instant Local Rails)*:** A domestic marketplace does *not* need a blockchain to automate shipping-fee refunds. In Brazil today, an automated Web2 rule paired with **Pix** (instant, near-zero-fee national bank transfers operated by Banco Central do Brasil) delivers the same refund in milliseconds with **$0 gas**, zero wallet friction, and lower total program overhead than even Layer 2's ≈7.9% ratio.
-3. **Stablecoin Gas Overhead, UX Friction & Legal Irreversibility:** Phase 2 measured native ETH transfers; real commerce requires fiat-pegged **stablecoins (USDC / BRLA)** to avoid ETH price volatility, adding ERC-20 `approve`/`transferFrom` gas overhead (~40–60% more gas units). Mainstream buyers also will not manage seed phrases (requiring Account Abstraction / paymasters), and irreversible code cannot adjudicate subjective disputes (damaged goods, partial returns, or mandatory consumer-protection rights like Brazil's *Código de Defesa do Consumidor*).
-4. **Methodological Caveats *(Data Honesty)*:** Phase 1's findings come from observational 2016–2018 data (not a randomized A/B test), and Phase 3's Layer 2 figure (`≈$0.02/order`) is an analytical post-Dencun benchmark (with L2-specific trade-offs such as centralized sequencers), while converting 2016–2018 BRL at 5.0 BRL/USD without IPCA inflation adjustment slightly understates today's nominal refund values.
+1. **Program-Level Economics *(The 20.7× Escrow Overhead)*:**
+   Because lateness is only known *after* delivery, escrow must wrap **all 96,470 orders** to refund **4,664 late orders** (`20.7×`). On Ethereum L1, program-level gas consumes **≈68%** of the refund pool even on calm 2025 days (`0.48 + 0.1 Gwei`), **404%** at the 2-year median, and **2,626%** at P90 spikes. Even on Layer 2, ~$1,900 is tiny relative to GMV (`0.062%`) but still represents **≈7.9% overhead on the refunds delivered**.
+2. **The Domestic Web2 Alternative *(Why Not Just Automate in Web2?)*:**
+   A marketplace does *not* need a blockchain to auto-refund shipping fees at ≥ 4 days late. In Brazil today, an automated database rule paired with **Pix** — the central bank's 24/7 instant payment rail, legally mandated at **zero fee for individuals** ([Banco Central do Brasil](https://www.bcb.gov.br/en/financialstability/pix_en)) — delivers the exact same instant refund with **$0 gas**, no crypto wallets, and near-zero marginal cost.
+3. **The Oracle Problem *(Garbage In, Garbage Out)*:**
+   Smart contracts enforce payouts *trustlessly*, but cannot verify physical deliveries. They still rely on an external **oracle** (carrier tracking APIs) to report `delay_days`. Phase 1's own SQL audit flagged **23 impossible carrier timestamps** (`delivered_customer_date < delivered_carrier_date`) in raw Olist data — proving that blockchain removes *intermediary payout friction*, **not** physical-world data integrity risk.
+4. **Stablecoin Overhead, UX Friction & Legal Irreversibility:**
+   - **Volatility:** Real commerce cannot hold funds in volatile ETH; production contracts must use fiat-pegged **stablecoins (USDC / BRLA)**, where ERC-20 `approve` + `transferFrom` calls add ~40–60% more gas units than our native-ETH baseline.
+   - **UX & Sequencer Trust:** Mainstream buyers will not manage seed phrases (requiring Account Abstraction / gasless paymasters), and most Layer 2 rollups currently rely on centralized sequencers.
+   - **Subjective Disputes:** Binary code handles delivery delays cleanly, but fails on damaged goods, counterfeit items, partial returns, or mandatory consumer-protection rights (e.g., Brazil's *Código de Defesa do Consumidor*).
+5. **Methodological Caveats *(Data Honesty)*:**
+   - Phase 1 (2016–2018 Olist) is observational rather than a randomized A/B test; unmeasured factors (product quality, seller service) contribute to the 6.6% on-time 1-star baseline.
+   - Converting 2016–2018 BRL at 5.0 BRL/USD without inflation adjustment (~35–45% IPCA) slightly understates today's BRL refund values, though it does not overturn L1 tail-risk or program-level conclusions.
+   - Layer 2 costs (`~$0.02/order`) are a post-Dencun analytical benchmark rather than live L2 block queries.
 
 ---
 
@@ -42,29 +54,29 @@ A rigorous analyst cannot treat Layer 2's low gas as proof that *every* marketpl
 
 | Commerce Context | Recommended Solution | Why |
 | :--- | :--- | :--- |
-| **Domestic B2C marketplace** *(e.g., Olist Brazil)* | **Web2 Automated SLA + Honest ETA Buffers** | Instant local rails (Pix), zero wallet friction, near-zero marginal cost, smooth returns & legal compliance. |
-| **Cross-border B2B / P2P trade** *(low mutual trust)* | **Layer 2 Stablecoin Escrow (`DeliveryEscrow.sol`)** | Avoids ~6.4%–14.9% legacy cross-border fees, removes single-party escrow risk, 24/7 auditable settlement. |
-| **High-value milestone contracts** *(>$1,000+)* | **Ethereum L1 or L2 Escrow + Decentralized Oracle** | Even L1 gas ($1–$7) is negligible (<0.7%) relative to contract value and international arbitration costs. |
+| **Domestic B2C marketplace** *(e.g., Olist Brazil)* | **Web2 Automated SLA (Pix) + Honest ETA Buffers** | Buyers already trust local platforms; Pix settles free & instant; easy handling of returns & local consumer laws. |
+| **Cross-border B2B / P2P trade** *(low mutual trust)* | **Layer 2 Stablecoin Escrow (`DeliveryEscrow.sol`)** | Avoids 6.4%–9.5% cross-border bank fees & $15–$30 chargebacks; neutral, publicly auditable rules across jurisdictions. |
+| **High-value milestone contracts** *(>$1,000+)* | **Ethereum L1 or L2 Escrow + Decentralized Oracle** | Even L1 gas ($0.50–$7) is negligible (<0.7%) relative to contract value and legal dispute costs. |
+
+---
+
+## References
+- **Olist Dataset:** [Brazilian E-Commerce Public Dataset by Olist (Kaggle)](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
+- **Ethereum On-Chain Data:** Google BigQuery Public Dataset (`bigquery-public-data.crypto_ethereum.blocks`, 2024–2025)
+- **Ethereum Scaling (Dencun / EIP-4844):** [Ethereum.org — Danksharding & EIP-4844](https://ethereum.org/roadmap/danksharding/)
+- **Traditional Dispute Costs:** [Stripe Documentation — Measuring & Managing Disputes](https://docs.stripe.com/disputes/measuring)
+- **Cross-Border Payment Benchmarks:** [World Bank — Remittance Prices Worldwide](https://remittanceprices.worldbank.org/)
+- **Brazil Instant Payment Rails:** [Banco Central do Brasil — Pix](https://www.bcb.gov.br/en/financialstability/pix_en)
 
 ---
 
 ## V2.0 Enhancement Roadmap *(Planned Next)*
 
-With **V1.0 (Core SQL, Python Multivariate Analytics, Solidity Escrow & On-Chain Gas Feasibility)** complete across all three phases, the next iteration focuses on visual storytelling and predictive modeling:
+With **V1.0 (Core SQL, Python Multivariate Analytics, Solidity Escrow & On-Chain Gas Feasibility)** complete across all three phases, V2.0 focuses on visual storytelling and predictive modeling:
 
-- 📊 **Unified Data Visualization (`Matplotlib & Seaborn`):** Add publication-grade static charts across Phases 1–3 using one consistent color palette and typography.
+- 📊 **Unified Data Visualization (`Matplotlib & Seaborn`):** Add publication-grade static charts across Phases 1–3 using one consistent visual theme.
 - 🗺️ **Interactive BI Dashboard (`Tableau / Power BI`):** Build a regional Brazil delivery-risk map and an interactive Escrow What-If simulator on top of `orders_transformed.csv`.
-- 🤖 **Machine Learning (`03_delay_risk_ml.ipynb`):** Build a checkout **Late-Delivery Risk Classifier** for dynamic ETA buffering and Predictive Escrow Routing (narrowing escrow from 100% of orders to high-risk orders only).
-
----
-
-## References
-
-- **World Bank — *Remittance Prices Worldwide (RPW)***: Global cross-border payment cost benchmarks (~6.4% global average; ~14.9% banks) — [remittanceprices.worldbank.org](https://remittanceprices.worldbank.org/)
-- **Bank for International Settlements (BIS) & FSB — *G20 Roadmap for Enhancing Cross-Border Payments***: Quantitative targets (≤1% retail cross-border cost by 2027; ≤3% remittances by 2030) — [bis.org](https://www.bis.org/cpmi/cross_border.htm)
-- **Ethereum.org — *Dencun Upgrade & EIP-4844 (Proto-Danksharding)***: Blob data-posting architecture and 80%–90%+ Layer 2 fee reductions — [ethereum.org/roadmap/danksharding](https://ethereum.org/en/roadmap/danksharding/)
-- **Banco Central do Brasil — *Pix Instant Payment System***: Domestic real-time Brazilian payment infrastructure — [bcb.gov.br/en/financialstability/pix_en](https://www.bcb.gov.br/en/financialstability/pix_en)
-- **Olist Brazilian E-Commerce Public Dataset (Kaggle)**: Primary Web2 dataset (96,470 delivered orders, 2016–2018) — [kaggle.com/datasets/olistbr/brazilian-ecommerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
+- 🤖 **Machine Learning (`03_delay_risk_ml.ipynb`):** Build a checkout **Late-Delivery Risk Classifier** for dynamic ETA buffering and Predictive Escrow Routing (reducing the 20.7× escrow wrapper overhead by routing only high-risk orders on-chain).
 
 ---
 

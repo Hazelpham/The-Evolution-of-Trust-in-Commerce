@@ -24,7 +24,7 @@
 | [📊 Phase 1](./phase-1-olist-web2-analysis/) | **Diagnosing the Pain** — Olist Web2 Analysis | BigQuery SQL · Python (Pandas, NumPy) | ✅ V1.0 Done *(Viz & ML in V2.0)* |
 | [🛠️ Phase 2](./phase-2-blockchain-solution/) | **Engineering the Cure** — Blockchain Escrow | Solidity · `web3.py` · Ganache · Remix | ✅ Complete |
 | [📈 Phase 3](./phase-3-ethereum-onchain-analysis/) | **Validating the Future** — On-chain Gas Analysis | BigQuery SQL (`crypto_ethereum`) · Python | ✅ V1.0 Done *(Viz in V2.0)* |
-| [🏆 Conclusion](./conclusion/) | **Executive Summary** — End-to-End Verdict | Cross-Phase Synthesis | ✅ V1.0 Done |
+| [🏆 Conclusion](./conclusion/) | **Executive Summary** — Balanced Web2 vs. Web3 Verdict | Cross-Phase Synthesis & Citations | ✅ V1.0 Done |
 
 ---
 
@@ -35,8 +35,8 @@
 Using 96,470 delivered orders from **Olist** (Brazil's largest marketplace), a custom **Solidity Smart Contract**, and **731 days of real Ethereum Mainnet blocks (2024–2025)**, this project follows one continuous chain of evidence:
 
 - **Phase 1 (Web2 Problem):** Only 6.8% of orders arrive late, yet they drive **36.7% of all 1-star reviews** — and controlled comparisons prove customers punish *broken promises* (past 4+ days late) far more than slow shipping itself.
-- **Phase 2 (Web3 Solution):** Encodes the Phase 1 rule into a gas-optimized Solidity escrow (`DeliveryEscrow.sol`) that automatically refunds **100% of each order's shipping fee** at ≥ 4 days late — verified on local Ganache (`5/5` security tests, `100%` payout parity across 200 real Olist orders, **`97,694` gas/order** with 50-order batching).
-- **Phase 3 (Economic Verdict & Critical Evaluation):** Multiplies Phase 2's measured EVM gas by 2 years of real Ethereum blocks. Because escrow must wrap *all* **96,470 orders** to pay **4,664 refunds** (`20.7×` volume), **Ethereum L1 overhead dwarfs the refunds paid** (**≈68%–404%** in normal/median markets; **2,626%** at P90). Modeled **Ethereum Layer 2 (Base / Arbitrum)** reduces cost to **≈$1,900** (**0.062% of GMV**, **≈7.9%** of refunds paid). The [Executive Summary](./conclusion/) weighs where blockchain genuinely beats legacy rails (cross-border settlement, neutral enforcement) against its real limitations (the Oracle Problem, stablecoin/UX friction, and domestic Web2 rails like Pix).
+- **Phase 2 (Web3 Solution):** Encodes the Phase 1 rule into a gas-optimized Solidity escrow (`DeliveryEscrow.sol`) that automatically refunds **100% of each order's shipping fee** at ≥ 4 days late — verified on local Ganache and Remix IDE (`5/5` security tests, `100%` payout parity across 200 real Olist orders, **`97,694` gas/order** with 50-order batching).
+- **Phase 3 (Economic Verdict & Critical Evaluation):** Multiplies Phase 2's measured EVM gas by 2 years of real Ethereum blocks. Because escrow must wrap **all 96,470 orders** to refund **4,664 late orders (20.7×)**, **Ethereum L1 overhead dwarfs the refunds paid** (`≈68%` even on calm 2025 days; `404%` at the 2-year median; `2,626%` at P90). **Ethereum Layer 2** (*modeled* ~$0.02/order) cuts full-platform gas to **$1,900 (0.062% of GMV, ≈7.9% of refunds)**. The [Executive Summary](./conclusion/) weighs genuine Web3 advantages (neutral auditable rules, avoiding $15–$30 card disputes & 6.4%–9.5% cross-border fees) against real limitations (the Oracle Problem, Brazil's zero-fee Pix alternative, stablecoin/UX overhead) to define *where* blockchain escrow actually beats traditional rails.
 
 > *The result is a balanced, data-driven argument on the evolution of commerce — separating real programmable-trust advantages from blockchain hype.*
 
@@ -53,8 +53,8 @@ Using 96,470 delivered orders from **Olist** (Brazil's largest marketplace), a c
 │ BigQuery SQL     │ ($3.69  │ Solidity +       │ gas/ord │                  │
 │ + Python         │ median) │ web3.py + Ganache│         │ BigQuery + Py    │
 └──────────────────┘         └──────────────────┘         └──────────────────┘
-  "Here's the                  "Here's the                  "L1 UNVIABLE,
-   PROBLEM"                     SOLUTION"                    L2 FEASIBLE*"
+  "Here's the                  "Here's the                  "L1 VOLATILE,
+   PROBLEM"                     SOLUTION"                    L2 FEASIBLE"
 ```
 
 ---
@@ -80,9 +80,9 @@ The-Evolution-of-Trust-in-Commerce/
 ├── phase-3-ethereum-onchain-analysis/     ← 📈 BigQuery Ethereum Public Data + Python
 │   ├── sql/                                  (01–03 daily gas, 7x24 schedule & cost percentiles)
 │   ├── notebooks/                            (01_gas_feasibility_analysis.ipynb — P3-Q1 to Q5)
-│   └── README.md                             (full Phase 3 L1 vs. L2 economic verdict)
+│   └── README.md                             (full Phase 3 L1 vs. L2 economic analysis)
 │
-└── conclusion/                            ← 🏆 Cross-phase Executive Summary & V2.0 Roadmap
+└── conclusion/                            ← 🏆 Balanced Web2 vs. Web3 Verdict, Citations & V2.0
 ```
 
 ---
@@ -113,8 +113,9 @@ The-Evolution-of-Trust-in-Commerce/
 | :--- | :--- |
 | L1 Median Gas Drop (Pre-Dencun → 2025) | 26.38 Gwei → **0.48 Gwei** (−98.2%), though spikes still reach **29.4 Gwei** |
 | Off-Peak `settleBatch(50)` Scheduling | Sun 01:00 UTC (`1.05 Gwei`) vs. Mon 15:00 UTC (`9.59 Gwei`) = **−89.0% base fee** |
-| L1 Batch-50 Stress Test (4,664 Refunds) | **$1.01/order** at 2-yr P50 (**404%** program overhead); **$6.58/order** at P90 (**79.9%** underwater) |
-| Layer 2 Rollup Verdict (Modeled) | **≈$0.02/order** → **≈$1,900** for all 96,470 orders (**0.062%** GMV · **≈7.9%** of refunds paid) |
+| L1 Batch-50 Per Refund (Calm 2025 / 2-yr P50 / P90) | **$0.17–$0.43** (calm 2025) · **$1.01** (2-yr P50) · **$6.58** (P90; **79.9%** underwater) |
+| Program-Level L1 Cost (All 96,470 Orders) | **≈68%** of refunds paid (calm 2025) · **404%** (2-yr P50) · **2,626%** (P90) |
+| Layer 2 Rollup Benchmark *(Modeled)* | **~$0.02/order** → **$1,900** for all 96,470 orders (**0.062%** GMV · **≈7.9%** of refunds paid) |
 
 ---
 
@@ -137,8 +138,8 @@ The-Evolution-of-Trust-in-Commerce/
 - [x] Design 3-phase project architecture & storytelling flow
 - [x] **Phase 1 (V1.0)** — BigQuery SQL audit/mart/KPIs + Pandas ETL parity & 6 multivariate analyses (M1–M6)
 - [x] **Phase 2 (V1.0)** — `DeliveryEscrow.sol` (100% freight refund at ≥ 4d), live Ganache proof & EVM gas benchmarks
-- [x] **Phase 3 (V1.0)** — 731-day Ethereum on-chain BigQuery SQL & Python L1 vs. Layer 2 feasibility verdict
-- [x] **Conclusion (V1.0)** — Cross-phase Executive Summary
+- [x] **Phase 3 (V1.0)** — 731-day Ethereum on-chain BigQuery SQL & Python L1 vs. Layer 2 feasibility analysis
+- [x] **Conclusion (V1.0)** — Cross-phase Executive Summary with Web2 vs. Web3 trade-offs & institutional citations
 - [ ] **V2.0 — Data Visualization** — Unified Matplotlib & Seaborn charts across Phases 1–3 + Tableau / Power BI interactive dashboard
 - [ ] **V2.0 — Machine Learning** — Checkout delay-risk classifier (`03_delay_risk_ml.ipynb`) for Predictive Escrow Routing
 

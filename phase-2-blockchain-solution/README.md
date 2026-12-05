@@ -34,7 +34,7 @@ I verified the contract through **two complementary layers**, tested it against 
 
 To provide both visual on-chain proof and one-click reproducibility for reviewers, Phase 2 is verified in two transparent layers using the *exact same* [`DeliveryEscrow.sol`](contracts/DeliveryEscrow.sol) contract:
 
-1. **Live Local Blockchain Proof (Remix IDE + Ganache):** Compiled and interactively tested `DeliveryEscrow.sol` (`solc 0.8.20`, `paris` EVM, `optimize=200`) in **Remix IDE**, then executed a real 6-day-late order lifecycle (`0.10 ETH` order, `0.02 ETH` shipping fee) directly on a running local **Ganache** node (`http://127.0.0.1:7545`) to visually confirm on-chain blocks, gas usage, and balance transfers.
+1. **Live Local Blockchain Proof (Ganache + Remix IDE):** Verified contract compilation (`solc 0.8.20`, `paris` EVM, `optimize=200`) and interactive function calls in **Remix IDE**, and executed a real 6-day-late order lifecycle (`0.10 ETH` order, `0.02 ETH` shipping fee) on a running local **Ganache** node (`http://127.0.0.1:7545`, Blocks 1–3) to visually confirm on-chain state and balance transfers.
 2. **Reproducible Batch Simulation & Gas Benchmark (Google Colab + `web3.py`):** Compiles `DeliveryEscrow.sol` directly from GitHub onto a real in-memory EVM (`EthereumTesterProvider`, or auto-connects to local Ganache if running), executes all 5 security tests, replays 200 real Olist late orders from Phase 1, and exports [`phase2_gas_benchmarks.csv`](findings/phase2_gas_benchmarks.csv) for Phase 3.
 
 ---
