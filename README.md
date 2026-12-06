@@ -35,7 +35,7 @@
 Using 96,470 delivered orders from **Olist** (Brazil), a custom **Solidity smart contract**, and **731 days of real Ethereum blocks (2024–2025)**, this project tests the idea end to end:
 
 - **Phase 1 *(The Problem)*:** Only 6.8% of Olist orders arrive late, yet they generate **36.7% of all 1-star reviews**. Controlled comparisons show buyers punish *broken delivery promises* past 4+ days late, not slow shipping itself.
-- **Phase 2 *(The Solution)*:** Encodes that rule into `DeliveryEscrow.sol` — automatically refunding **100% of the shipping fee** at 4+ days late. Verified on local Ganache (`5/5` security tests, `100%` accuracy across 200 real Olist orders, and `97,694` gas/order with 50-order batching).
+- **Phase 2 *(The Solution)*:** Encodes that rule into `DeliveryEscrow.sol` — automatically refunding **100% of the shipping fee** at 4+ days late. Verified on local Ganache (`8/8` security tests incl. reentrancy, `100%` accuracy across 200 real Olist orders, and `97,694` gas/order with 50-order batching).
 - **Phase 3 *(The Reality Check)*:** Because you don't know which orders will be late at checkout, escrow has to wrap *all 96,470 orders* to refund 4,664 (**20.7×** more transactions). **Ethereum L1** loses money at scale (~68% of refunds even on calm 2025 days; 404% at the 2-year median). **Layer 2** (*modeled* ~$0.02/order) brings total gas down to **$1,900** (0.062% of GMV, ~7.9% of refunds).
 - **Conclusion *(Balanced Verdict)*:** Blockchain shines in *cross-border or low-trust B2B/P2P trade* (avoiding 6.4%–9.5% bank fees and $15–$30 card disputes), whereas a *domestic B2C marketplace* like Olist is still better served by automated Web2 refunds (e.g., Pix) and honest delivery estimates.
 
@@ -81,14 +81,15 @@ The-Evolution-of-Trust-in-Commerce/
 │   └── README.md
 │
 ├── phase-3-ethereum-onchain-analysis/     ← 📈 BigQuery Ethereum Blocks + Python
+│   ├── data/                                 (eth_daily_gas.csv & eth_hourly_gas.csv — 731 days)
 │   ├── sql/                                  (01–03 daily gas, 7x24 schedule & percentiles)
-│   ├── notebooks/                            (01_gas_feasibility_analysis.ipynb — P3-Q1 to Q5)
+│   ├── notebooks/                            (01_gas_feasibility_analysis.ipynb — P3-Q1 to Q6)
 │   └── README.md
 │
 └── conclusion/                            ← 🏆 Balanced Web2 vs. Web3 Verdict & Citations
 ```
 
-*Reproducibility:* Phase 1 and Phase 2 handoff CSVs (`late_orders_for_escrow.csv`, `phase2_gas_benchmarks.csv`) and the local Ganache demo script (`ganache_demo.py`) are committed directly in this repository; raw Olist CSVs come from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and Ethereum block data comes from Google BigQuery (`bigquery-public-data.crypto_ethereum.blocks`).
+*Reproducibility:* All Phase 1–3 handoff CSVs (`late_orders_for_escrow.csv`, `phase2_gas_benchmarks.csv`, `eth_daily_gas.csv`, `eth_hourly_gas.csv`) and the local Ganache demo script (`ganache_demo.py`) are committed directly in this repository so Phase 2 and Phase 3 notebooks can be reproduced end to end; raw Olist CSVs come from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and Ethereum block data comes from Google BigQuery (`bigquery-public-data.crypto_ethereum.blocks`).
 
 ---
 
@@ -108,7 +109,7 @@ The-Evolution-of-Trust-in-Commerce/
 ### 🛠️ Phase 2 — Smart-Contract Escrow *(Complete)*
 | Metric | Finding |
 | :--- | :--- |
-| Security & edge-case tests | **5 / 5 passed** (double-refund, access control, boundary & input guards) |
+| Security & edge-case tests | **8 / 8 passed** (reentrancy CEI, double-refund, access control, batch & input guards) |
 | Payout accuracy (Olist replay) | **100.0%** exact match across 200 real late orders |
 | Single-order gas (≥ 4d refund) | 123,215 gas (`71,506` create + `51,708` settle; 2-slot packing) |
 | Batch-50 settlement | **26,187 gas / order** (−50.8% settle gas · **97,694 gas** full lifecycle) |

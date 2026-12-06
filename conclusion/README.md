@@ -9,7 +9,7 @@
 ## The Whole Project in Plain English
 
 1. **Phase 1 *(The Problem)*:** Across 96,470 delivered Olist orders, just **6.77%** late deliveries generated **36.7% of all 1-star reviews**. Buyers do not punish slow shipping — they punish *broken promises* past 4+ days late, regardless of whether the seller or carrier caused it. Refunding 100% of shipping fees at 4+ days late covers 4,664 orders (R$ 121K, median **$3.69**).
-2. **Phase 2 *(The Thesis & Build)*:** To test whether neutral, code-enforced refunds can eliminate $15–$30 manual disputes and cross-border bank friction, I built `DeliveryEscrow.sol`. It passed 5/5 security checks, matched 200 real Olist orders with **100% accuracy**, and cut settlement gas in half via 50-order batching (**97,694 gas / order** full lifecycle).
+2. **Phase 2 *(The Thesis & Build)*:** To test whether neutral, code-enforced refunds can eliminate $15–$30 manual disputes and cross-border bank friction, I built `DeliveryEscrow.sol`. It passed 8/8 security checks (including a live reentrancy attack simulation), matched 200 real Olist orders with **100% accuracy**, and cut settlement gas in half via 50-order batching (**97,694 gas / order** full lifecycle).
 3. **Phase 3 *(The Math)*:** Pricing that contract against 731 days of real Ethereum blocks uncovered a crucial trap: because lateness is unknown at checkout, escrow has to wrap *all 96,470 orders* to refund 4,664 (**20.7×** more transactions). That makes **Ethereum Mainnet (L1)** unviable (~68% of refunds even on calm 2025 days; 404% at the 2-year median). On **Ethereum Layer 2** (*modeled* ~$0.02/order), total gas drops to **$1,900** (0.062% of GMV, ~7.9% of refunds paid).
 
 ---

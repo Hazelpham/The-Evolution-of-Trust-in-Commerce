@@ -74,13 +74,13 @@ Multiplying Phase 2's measured gas (`123,215` single vs. `97,694` Batch-50) by 2
 
 *Break-even check:* keeping Batch-50 gas under 10% of the refund requires at least **$10.13 (~R$ 51)** in shipping fees at the 2-year median, and **$65.81 (~R$ 329)** at P90. Even in Olist's Premium tier (> R$ 300), only 31.2% of orders meet that bar at median gas — and 0.3% at P90.
 
-*2025 robustness check:* because 2024 had much higher fees, I also priced the calm 2025 regime separately (`97,694 gas × (base + tip) × 10⁻⁹ × $3,000`):
+*2025 robustness check (`P3-Q6`):* because 2024 had much higher fees, I also priced the calm 2025 regime separately (`97,694 gas × (base + tip) × 10⁻⁹ × $3,000`):
 
-| 2025 Scenario | Base + Tip | Batch-50 Cost / Refund | Min Refund for ≤ 10% Gas |
-| :--- | :---: | :---: | :---: |
-| 2025 median, low tip | 0.48 + 0.1 Gwei | **$0.17** | $1.70 (~R$ 8.5) |
-| 2025 median, standard tip | 0.48 + 1.0 Gwei | $0.43 | $4.34 (~R$ 21.7) |
-| 2025 P90, low tip | 2.89 + 0.1 Gwei | $0.88 | $8.76 (~R$ 43.8) |
+| 2025 Scenario | Base + Tip | Batch-50 Cost / Refund | Min Refund for ≤ 10% Gas | All 96,470 Orders (% of Refunds Paid) |
+| :--- | :---: | :---: | :---: | :---: |
+| 2025 median, low tip | 0.48 + 0.1 Gwei | **$0.17** | $1.69 (~R$ 8.5) | $16,336 (**67.6%**) |
+| 2025 median, standard tip | 0.48 + 1.0 Gwei | $0.43 | $4.33 (~R$ 21.7) | $41,783 (172.8%) |
+| 2025 P90, low tip | 2.89 + 0.1 Gwei | $0.88 | $8.76 (~R$ 43.8) | $84,542 (349.7%) |
 
 On a quiet 2025 day, per-refund L1 fees look manageable. The real issue on L1 is *tail-risk volatility* and *program-level scale*.
 
@@ -117,16 +117,19 @@ To automatically refund 4,664 late orders ($24,174 total), the contract has to e
 
 **Tools:** Google BigQuery (`bigquery-public-data.crypto_ethereum.blocks`) · Python (`Pandas`, `NumPy`) *(charts planned in V2.0)*
 
-**How to reproduce:** Run [`sql/01_eth_daily_gas_and_congestion.sql`](sql/01_eth_daily_gas_and_congestion.sql) and [`sql/02_eth_intraday_and_dayofweek_gas.sql`](sql/02_eth_intraday_and_dayofweek_gas.sql) on Google BigQuery, export the results as `eth_daily_gas.csv` and `eth_hourly_gas.csv`, then run [`notebooks/01_gas_feasibility_analysis.ipynb`](notebooks/01_gas_feasibility_analysis.ipynb) alongside the committed Phase 1 and Phase 2 CSVs.
+**How to reproduce:** Pre-exported BigQuery tables (`data/eth_daily_gas.csv`, `data/eth_hourly_gas.csv`) are committed directly in this folder, along with Phase 1 and Phase 2 CSVs — so you can run [`notebooks/01_gas_feasibility_analysis.ipynb`](notebooks/01_gas_feasibility_analysis.ipynb) immediately, or re-query [`sql/01`](sql/01_eth_daily_gas_and_congestion.sql)–[`sql/03`](sql/03_escrow_cost_percentiles.sql) on Google BigQuery.
 
 ```text
 phase-3-ethereum-onchain-analysis/
+├── data/
+│   ├── eth_daily_gas.csv                     → 731 days of Ethereum L1 base fees & utilization (BigQuery)
+│   └── eth_hourly_gas.csv                    → 7x24 UTC day-of-week & hour gas matrix (BigQuery)
 ├── sql/
 │   ├── 01_eth_daily_gas_and_congestion.sql   → Daily L1 gas, 7d/30d moving averages, LAG & PERCENT_RANK
 │   ├── 02_eth_intraday_and_dayofweek_gas.sql → 7x24 UTC scheduling matrix for settleBatch(50)
 │   └── 03_escrow_cost_percentiles.sql        → Block-level P10–P99 gas priced against Phase 2 EVM gas
 ├── notebooks/
-│   └── 01_gas_feasibility_analysis.ipynb     → P3-Q1 to P3-Q5 stress tests, break-even & L1 vs. L2 verdict
+│   └── 01_gas_feasibility_analysis.ipynb     → P3-Q1 to P3-Q6 stress tests, 2025 check & L1 vs. L2 verdict
 └── README.md
 ```
 

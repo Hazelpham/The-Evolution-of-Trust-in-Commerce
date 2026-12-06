@@ -33,7 +33,7 @@ Before writing code, a fair question is: *why test a smart contract instead of n
 
 | Metric | Verified Result |
 | :--- | :--- |
-| 🔒 Security & edge-case tests | **5 / 5 passed** |
+| 🔒 Security & edge-case tests | **8 / 8 passed** *(incl. live reentrancy attack)* |
 | 🎯 Payout accuracy (200 real Olist orders) | **100.0%** (200 / 200 exact matches) |
 | 🚀 One-time contract deployment | 664,822 gas |
 | 📦 Single-order lifecycle (with shipping refund) | 123,215 gas (`71,506` create + `51,708` settle) |
@@ -47,7 +47,7 @@ Before writing code, a fair question is: *why test a smart contract instead of n
 To give reviewers both visual proof and a one-click way to reproduce every number, I verified the same [`DeliveryEscrow.sol`](contracts/DeliveryEscrow.sol) contract in two ways:
 
 1. **Local Blockchain Proof (Ganache & Remix IDE):** Compiled the contract (`solc 0.8.20`, `paris` EVM, `optimize=200`), tested its functions in Remix IDE, and ran a real 6-day-late order (`0.10 ETH` total, `0.02 ETH` shipping) on a local Ganache node (`127.0.0.1:7545`) to inspect live blocks and wallet balances.
-2. **Reproducible Batch Simulation (Google Colab & `web3.py`):** Pulls `DeliveryEscrow.sol` directly from this repository into a real Ethereum Virtual Machine (`EthereumTesterProvider`), runs all 5 security tests, replays 200 real Olist late orders, and saves [`phase2_gas_benchmarks.csv`](findings/phase2_gas_benchmarks.csv) for Phase 3.
+2. **Reproducible Batch Simulation (Google Colab & `web3.py`):** Pulls `DeliveryEscrow.sol` directly from this repository into a real Ethereum Virtual Machine (`EthereumTesterProvider`), runs all 8 security tests, replays 200 real Olist late orders, and saves [`phase2_gas_benchmarks.csv`](findings/phase2_gas_benchmarks.csv) for Phase 3.
 
 ---
 
@@ -87,6 +87,9 @@ Three small engineering choices keep the contract safe and lean:
 | Double settlement attempt → blocked | ✅ Pass |
 | Unauthorized caller (non-oracle) → blocked | ✅ Pass |
 | Invalid or zero amounts (`freight > value` or `0`) → blocked | ✅ Pass |
+| Nonexistent order ID (`OrderNotFound`) → blocked | ✅ Pass |
+| `settleBatch` empty / mismatched arrays (`ArrayLengthMismatch`) → blocked | ✅ Pass |
+| Live reentrancy attack contract → blocked by CEI (`0 ETH` drained) | ✅ Pass |
 
 ---
 
@@ -137,7 +140,7 @@ phase-2-blockchain-solution/
 ├── scripts/
 │   └── ganache_demo.py                 → Reproducible 3-block local Ganache JSON-RPC demo
 ├── notebooks/
-│   └── 01_escrow_simulation.ipynb      → 5 security tests, 200-order replay & batch gas benchmark
+│   └── 01_escrow_simulation.ipynb      → 8 security tests, 200-order replay & batch gas benchmark
 ├── findings/
 │   ├── ganache_transactions.png        → Live Ganache transaction log (Blocks 1–3)
 │   ├── ganache_accounts.png            → Live Ganache settled balances (100.08 ETH seller)
