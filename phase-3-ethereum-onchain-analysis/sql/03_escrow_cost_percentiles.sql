@@ -2,7 +2,7 @@
 -- BigQuery Standard SQL | Source: bigquery-public-data.crypto_ethereum.blocks
 -- Goal: Extract exact Ethereum L1 gas percentiles (P10 -> P99) and price Phase 2's measured DeliveryEscrow gas units.
 -- Phase 2 verified gas inputs: Single lifecycle = 123,215 gas | Batch-50 lifecycle = 97,694 gas | Batch-50 settle = 26,187 gas.
--- Phase 1 refund benchmark: Median shipping refund = R$ 18.44 (~$3.70 USD at 5.0 BRL/USD).
+-- Phase 1 refund benchmark: Median shipping refund = R$ 18.44 (~$3.69 USD at 5.0 BRL/USD).
 
 WITH
 params AS (
@@ -12,7 +12,7 @@ params AS (
     123215 AS gas_single_full,    -- Phase 2: createOrder (71,506) + settleOrder (51,708)
     97694  AS gas_batch50_full,   -- Phase 2: createOrder (71,506) + settleBatch50 (26,187)
     26187  AS gas_batch50_settle, -- Phase 2: settleBatch50 per-order settlement gas
-    3.70   AS p1_median_refund_usd
+    3.69   AS p1_median_refund_usd
 ),
 quantiles AS (
   SELECT
@@ -42,7 +42,7 @@ SELECT
   ROUND(p.gas_single_full * (t.base_fee_gwei + p.priority_tip_gwei) * 1e-9 * p.eth_usd_ref, 2) AS single_full_usd,
   ROUND(p.gas_batch50_full * (t.base_fee_gwei + p.priority_tip_gwei) * 1e-9 * p.eth_usd_ref, 2) AS batch50_full_usd,
   ROUND(p.gas_batch50_settle * (t.base_fee_gwei + p.priority_tip_gwei) * 1e-9 * p.eth_usd_ref, 2) AS batch50_settle_only_usd,
-  -- Gas cost as % of Phase 1 median shipping refund ($3.70)
+  -- Gas cost as % of Phase 1 median shipping refund ($3.69)
   ROUND((p.gas_single_full * (t.base_fee_gwei + p.priority_tip_gwei) * 1e-9 * p.eth_usd_ref) / p.p1_median_refund_usd * 100, 1) AS single_pct_of_median_refund,
   ROUND((p.gas_batch50_full * (t.base_fee_gwei + p.priority_tip_gwei) * 1e-9 * p.eth_usd_ref) / p.p1_median_refund_usd * 100, 1) AS batch50_pct_of_median_refund
 FROM tiers t

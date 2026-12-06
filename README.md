@@ -70,10 +70,12 @@ The-Evolution-of-Trust-in-Commerce/
 ├── phase-1-olist-web2-analysis/           ← 📊 BigQuery SQL + Python (Pandas, NumPy)
 │   ├── sql/                                  (01–05 audit, mart & KPI queries)
 │   ├── notebooks/                            (01 ETL parity + 02 M1–M6 multivariate analysis)
+│   ├── findings/                             (late_orders_for_escrow.csv — 6,534 late orders)
 │   └── README.md
 │
 ├── phase-2-blockchain-solution/           ← 🛠️ Solidity + web3.py + Ganache + Remix
 │   ├── contracts/                            (DeliveryEscrow.sol — 2-slot packed escrow)
+│   ├── scripts/                              (ganache_demo.py — 3-block local Ganache demo)
 │   ├── notebooks/                            (01_escrow_simulation.ipynb — tests & gas benchmarks)
 │   ├── findings/                             (Ganache screenshots + phase2_gas_benchmarks.csv)
 │   └── README.md
@@ -85,6 +87,8 @@ The-Evolution-of-Trust-in-Commerce/
 │
 └── conclusion/                            ← 🏆 Balanced Web2 vs. Web3 Verdict & Citations
 ```
+
+*Reproducibility:* Phase 1 and Phase 2 handoff CSVs (`late_orders_for_escrow.csv`, `phase2_gas_benchmarks.csv`) and the local Ganache demo script (`ganache_demo.py`) are committed directly in this repository; raw Olist CSVs come from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and Ethereum block data comes from Google BigQuery (`bigquery-public-data.crypto_ethereum.blocks`).
 
 ---
 

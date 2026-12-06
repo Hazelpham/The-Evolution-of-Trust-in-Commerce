@@ -14,13 +14,14 @@
 
 ---
 
-## Critical Thinking: Four Reasons Blockchain Isn't Always the Answer
+## Critical Thinking: Five Reasons Blockchain Isn't Always the Answer
 
-Low Layer 2 fees make blockchain escrow *possible*, not automatically *better*. Challenging our own Phase 2 thesis reveals four real-world limitations:
+Low Layer 2 fees make blockchain escrow *possible*, not automatically *better*. Challenging our own Phase 2 thesis reveals five real-world limitations:
 
 - **The Oracle Problem *(garbage in, garbage out)*:** A smart contract cannot look outside the blockchain to verify physical delivery; it depends on an external data feed (*oracle*) ([Ethereum.org Oracles](https://ethereum.org/developers/docs/oracles/)). In Phase 1, our own SQL audit caught **23 impossible carrier timestamps** in raw Olist data. Faulty courier scans still trigger wrong payouts, even on a blockchain.
 - **Domestic Web2 rails are cheaper and simpler:** In Brazil today, *Banco Central do Brasil's Pix* settles 24/7 in seconds for *zero fee* to individuals. A domestic marketplace like Olist can run the exact same `IF delay >= 4d THEN refund` rule on a standard server and pay via Pix — **$0 gas**, no crypto wallets, and instant UX.
-- **Wallets, stablecoins & consumer law:** Everyday shoppers will not manage crypto seed phrases, and merchants cannot hold volatile ETH. Real commerce requires *stablecoins* (adding ~40–60% ERC-20 gas overhead), *gasless smart wallets*, and human overrides for damaged goods or consumer-protection laws (*Código de Defesa do Consumidor*). Most Layer 2 rollups also still rely on centralized sequencers.
+- **Wallets, stablecoins & consumer law:** Everyday shoppers will not manage crypto seed phrases, and merchants cannot hold volatile ETH. Real commerce requires *stablecoins* (adding a rough estimate of ~40–60% ERC-20 gas overhead), *gasless smart wallets*, and human overrides for damaged goods or consumer-protection laws (*Código de Defesa do Consumidor*). Most Layer 2 rollups also still rely on centralized sequencers.
+- **Privacy & commercial confidentiality:** Public blockchains expose order counts, revenue (*GMV*), refund rates, and buyer–seller relationships to competitors unless masked by privacy layers or zero-knowledge proofs — a major barrier for retail marketplaces.
 - **Analytical caveats:** Phase 1 relies on historical observational data (2016–2018), not a randomized A/B test; BRL values were converted at 5.0 BRL/USD without inflation adjustment; and Layer 2 costs are a post-Dencun analytical benchmark rather than live L2 block queries.
 
 ---

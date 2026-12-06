@@ -94,16 +94,26 @@ Because the customer still receives the item and the failure occurs in delivery,
 - Add buffer days to delivery estimates during peak seasons — since M2 proves customers tolerate longer waits far better than broken promises.
 
 **Rebuild the trust mechanism (Web3 → Phase 2 & Phase 3)**
-- Replace manual dispute tickets with a smart-contract escrow that **automatically refunds 100% of the shipping fee once an order is 4+ days late**, regardless of whether the seller or carrier caused the delay.
-- Use the **6,534 late orders** (with exact per-order `freight_total`) exported here as the test dataset for Phase 2, and the **R$ 18.44 median / R$ 25.92 average shipping refund** as the cost benchmark for Phase 3 Ethereum gas-fee analysis.
+- Replace manual dispute tickets with a smart-contract escrow that automatically refunds 100% of the shipping fee once an order is 4+ days late, regardless of whether the seller or carrier caused the delay.
+- Use the 6,534 late orders (with exact per-order `freight_total`) exported to [`findings/late_orders_for_escrow.csv`](findings/late_orders_for_escrow.csv) as the test dataset for Phase 2, and the R$ 18.44 median / R$ 25.92 average shipping refund as the cost benchmark for Phase 3 Ethereum gas-fee analysis.
 
 ---
 
-## Methodology
+## Limitations
 
-**Tools:** Google BigQuery (SQL) · Python (Pandas, NumPy) *(Matplotlib & Seaborn charts planned next; Tableau/Power BI interactive dashboard & ML risk routing planned for V2.0)*
+- *Refund impact is untested:* stating that the `≥ 4d` rule "captures 86.5% of late 1-star reviews" measures *targeting*, not *prevention*. Proving how many 1-star reviews automatic refunds actually prevent requires a live A/B test.
+- *In-sample threshold:* the `≥ 4d` breaking point was chosen directly from this dataset rather than validated on a separate holdout period.
+- *Historical context:* the dataset reflects 2016–2018 Brazilian logistics and BRL prices, before nationwide instant-payment rails (Pix) became standard.
+
+---
+
+## Methodology & How to Reproduce
+
+**Tools:** Google BigQuery (SQL) · Python (Pandas, NumPy) *(Matplotlib & Seaborn charts, Tableau/Power BI dashboard & ML risk routing planned in V2.0)*
 
 **Data:** [Olist Brazilian E-Commerce (Kaggle)](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). Used 6 of the 9 tables, only those needed to answer the analytical questions above.
+
+**How to reproduce:** Download the 6 raw CSVs from Kaggle into `data/raw/` (or BigQuery dataset `olist_raw`) and run SQL `01`–`05` or notebooks `01` → `02`. The Phase 2 handoff file [`findings/late_orders_for_escrow.csv`](findings/late_orders_for_escrow.csv) is already committed in this repo so downstream phases can run without re-downloading raw data.
 
 **Cleaning & Parity Pipeline** (`olist_raw` → `olist_analytics.orders_clean` & `orders_transformed.csv`, verified 100% identical across BigQuery and Pandas):
 
@@ -124,9 +134,11 @@ phase-1-olist-web2-analysis/
 │   ├── 03_kpi_and_logistics_bottlenecks.sql  → Q1: Logistics KPIs, corridors & root cause
 │   ├── 04_delay_vs_trust.sql                 → Q2: Delay buckets & day-by-day trust cliff
 │   └── 05_financial_impact_and_escrow.sql    → Q3: GMV exposure, freight refund sizing & Phase 2 pool
-└── notebooks/
-    ├── 01_transform_data.ipynb               → Vectorized Pandas ETL + BigQuery parity check
-    └── 02_eda_and_visualization.ipynb        → 6 multivariate analyses (M1–M6) & Phase 3 gas bridge
+├── notebooks/
+│   ├── 01_transform_data.ipynb               → Vectorized Pandas ETL + BigQuery parity check
+│   └── 02_eda_and_visualization.ipynb        → 6 multivariate analyses (M1–M6) & Phase 3 gas bridge
+└── findings/
+    └── late_orders_for_escrow.csv            → 6,534 late orders exported for Phase 2 & Phase 3
 ```
 
 ---

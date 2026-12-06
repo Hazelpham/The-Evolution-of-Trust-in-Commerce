@@ -106,16 +106,18 @@ To automatically refund 4,664 late orders ($24,174 total), the contract has to e
 
 ## Assumptions & Caveats
 
-- *Native ETH vs. stablecoins:* real commerce would escrow stablecoins (USDC/BRLA), where ERC-20 `approve`/`transferFrom` calls add ~40–60% more gas units.
-- *Currency & inflation:* 2016–2018 BRL values are converted at 5.0 BRL/USD without inflation adjustment (~35–45% IPCA), slightly understating today's refund amounts without changing the program-level verdict.
+- *Native ETH vs. stablecoins:* real commerce would escrow stablecoins (USDC/BRLA), where ERC-20 `approve`/`transferFrom` calls add a rough estimate of ~40–60% more gas units *(not measured on-chain in V1.0)*.
+- *Currency & inflation:* 2016–2018 BRL values are converted at 5.0 BRL/USD without inflation adjustment (roughly 35–45% cumulative Brazil IPCA), slightly understating today's refund amounts without changing the program-level verdict.
 - *Fixed ETH reference:* base tables use $3,000 ETH; Q4A adds $2K–$4K sensitivity.
 - *Percentile basis:* Python uses percentiles of *daily medians*, while [`03_escrow_cost_percentiles.sql`](sql/03_escrow_cost_percentiles.sql) uses *block-level* percentiles, producing small numerical differences with the same conclusion.
 
 ---
 
-## Files
+## Files & How to Reproduce
 
 **Tools:** Google BigQuery (`bigquery-public-data.crypto_ethereum.blocks`) · Python (`Pandas`, `NumPy`) *(charts planned in V2.0)*
+
+**How to reproduce:** Run [`sql/01_eth_daily_gas_and_congestion.sql`](sql/01_eth_daily_gas_and_congestion.sql) and [`sql/02_eth_intraday_and_dayofweek_gas.sql`](sql/02_eth_intraday_and_dayofweek_gas.sql) on Google BigQuery, export the results as `eth_daily_gas.csv` and `eth_hourly_gas.csv`, then run [`notebooks/01_gas_feasibility_analysis.ipynb`](notebooks/01_gas_feasibility_analysis.ipynb) alongside the committed Phase 1 and Phase 2 CSVs.
 
 ```text
 phase-3-ethereum-onchain-analysis/
